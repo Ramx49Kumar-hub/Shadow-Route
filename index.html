@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow Route</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud">
+      <div class="hud-brand">
+        <span class="brand-dot"></span>
+        <h1>SHADOW ROUTE</h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-item">
+          <span class="hud-label">LEVEL</span>
+          <span class="hud-value" id="hud-level">01 / 20</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">STEALTH</span>
+          <span class="hud-value status-hidden" id="hud-stealth">HIDDEN</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">TIME</span>
+          <span class="hud-value" id="hud-time">00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+      <div class="controls-hint">
+        <span>Move: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or <kbd>Arrows</kbd></span>
+        <span>Sneak: <kbd>Shift</kbd></span>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
