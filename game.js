@@ -573,6 +573,116 @@
         },
       ],
     },
+    {
+      name: "Laser Shadows",
+      spawn: { x: 75, y: 460 },
+      exit: { x: 880, y: 80, r: 22 },
+      walls: [
+        { x: 200, y: 120, w: 34, h: 280 },
+        { x: 430, y: 80, w: 34, h: 300 },
+        { x: 670, y: 150, w: 34, h: 290 },
+      ],
+      shadowZones: [
+        { x: 85, y: 210, w: 90, h: 100 },
+        { x: 260, y: 360, w: 110, h: 100 },
+        { x: 270, y: 100, w: 110, h: 100 },
+        { x: 500, y: 230, w: 115, h: 105 },
+        { x: 740, y: 340, w: 110, h: 100 },
+      ],
+      lasers: [
+        { baseX: 234, baseY: 160, length: 196, axis: "x", moveAxis: "y", amp: 110, speed: 1.8, phase: 0 },
+        { baseX: 464, baseY: 260, length: 206, axis: "x", moveAxis: "y", amp: 130, speed: 2.1, phase: 1.4 },
+        { baseX: 704, baseY: 220, length: 236, axis: "x", moveAxis: "y", amp: 120, speed: 2.2, phase: 0.7 },
+      ],
+      guards: [
+        {
+          x: 330,
+          y: 120,
+          radius: 12,
+          speed: 115,
+          angle: Math.PI / 2,
+          visionRange: 185,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 330, y: 110 },
+            { x: 330, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 565,
+          y: 440,
+          radius: 12,
+          speed: 120,
+          angle: -Math.PI / 2,
+          visionRange: 190,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 565, y: 440 },
+            { x: 565, y: 100 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Power Failure",
+      powerFailurePeriod: 5.0,
+      spawn: { x: 75, y: 270 },
+      exit: { x: 880, y: 270, r: 22 },
+      walls: [
+        { x: 210, y: 90, w: 34, h: 150 },
+        { x: 210, y: 310, w: 34, h: 150 },
+        { x: 470, y: 150, w: 34, h: 240 },
+        { x: 720, y: 80, w: 34, h: 150 },
+        { x: 720, y: 310, w: 34, h: 150 },
+      ],
+      shadowZones: [
+        { x: 95, y: 100, w: 95, h: 100, powerLinked: true },
+        { x: 300, y: 360, w: 120, h: 105, powerLinked: true },
+        { x: 300, y: 80, w: 120, h: 105, powerLinked: true },
+        { x: 550, y: 210, w: 120, h: 120, powerLinked: true },
+        { x: 775, y: 100, w: 105, h: 100, powerLinked: true },
+      ],
+      cameras: [
+        { x: 244, y: 110, baseAngle: 0.3, sweepAmp: 0.85, speed: 1.7, range: 215, halfAngle: Math.PI / 7 },
+        { x: 504, y: 370, baseAngle: -0.35, sweepAmp: 0.85, speed: 1.8, range: 215, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 360,
+          y: 100,
+          radius: 12,
+          speed: 120,
+          angle: Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 360, y: 95 },
+            { x: 360, y: 445 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 615,
+          y: 440,
+          radius: 12,
+          speed: 125,
+          angle: -Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 615, y: 440 },
+            { x: 615, y: 95 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
@@ -580,6 +690,9 @@
   let shadowZones = [];
   let spotlights = [];
   let cameras = [];
+  let lasers = [];
+  let powerFailurePeriod = 0;
+  let lightsOn = true;
   let useEnergy = false;
   let exitZone = { x: 860, y: 440, r: 22 };
   let guards = [];
@@ -613,6 +726,9 @@
     shadowZones = level.shadowZones.map((z) => ({ ...z, active: true }));
     spotlights = (level.spotlights || []).map((s) => ({ ...s, alerted: false }));
     cameras = (level.cameras || []).map((c) => ({ ...c, angle: c.baseAngle, alerted: false }));
+    lasers = (level.lasers || []).map((l) => ({ ...l, x1: l.baseX, y1: l.baseY, x2: l.baseX + l.length, y2: l.baseY }));
+    powerFailurePeriod = level.powerFailurePeriod || 0;
+    lightsOn = true;
     useEnergy = Boolean(level.useEnergy);
     exitZone = { ...level.exit };
     guards = level.guards.map((g) => ({
@@ -837,8 +953,17 @@
       player.vy = 0;
     }
 
+    if (powerFailurePeriod > 0) {
+      const cycle = elapsedSeconds % powerFailurePeriod;
+      lightsOn = cycle < powerFailurePeriod * 0.45;
+    } else {
+      lightsOn = true;
+    }
+
     for (const zone of shadowZones) {
-      if (zone.flickerPeriod) {
+      if (zone.powerLinked) {
+        zone.active = !lightsOn;
+      } else if (zone.flickerPeriod) {
         const cycle = (elapsedSeconds + (zone.phase || 0)) % zone.flickerPeriod;
         zone.active = cycle < zone.flickerPeriod * 0.65;
       } else {
@@ -895,8 +1020,26 @@
       return hit;
     });
 
+    let hitLaser = false;
+    for (const l of lasers) {
+      const offset = Math.sin(elapsedSeconds * l.speed + l.phase) * l.amp;
+      l.x1 = l.baseX;
+      l.y1 = l.baseY + offset;
+      l.x2 = l.baseX + l.length;
+      l.y2 = l.baseY + offset;
+      if (
+        player.x + player.radius > l.x1 &&
+        player.x - player.radius < l.x2 &&
+        Math.abs(player.y - l.y1) < player.radius + 3
+      ) {
+        hitLaser = true;
+      }
+    }
+
     if (touchedGuard) {
       triggerGameOver("CAUGHT!", "You collided with a security guard.");
+    } else if (hitLaser) {
+      triggerGameOver("LASER TRIPPED!", "You touched a moving security laser.");
     } else if (isDetectedByCamera) {
       triggerGameOver("DETECTED!", "You were spotted by a security camera.");
     } else if (isDetectedBySpotlight) {
@@ -1232,11 +1375,38 @@
     }
   }
 
+  function drawLasers() {
+    for (const l of lasers) {
+      ctx.save();
+      ctx.shadowColor = "rgba(248, 113, 113, 0.9)";
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.lineTo(l.x2, l.y2);
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fca5a5";
+      ctx.beginPath();
+      ctx.arc(l.x1, l.y1, 4, 0, Math.PI * 2);
+      ctx.arc(l.x2, l.y2, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (powerFailurePeriod > 0 && lightsOn) {
+      ctx.fillStyle = "rgba(253, 224, 71, 0.04)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     drawGrid();
     drawShadowZones();
     drawExitZone();
+    drawLasers();
     drawSpotlights();
     drawCameras();
     drawGuards();
