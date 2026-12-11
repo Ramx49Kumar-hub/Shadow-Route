@@ -157,6 +157,11 @@
     return false;
   }
 
+  function getGuardBeamAngle(guard) {
+    const sweep = Math.sin((guard.animTime || 0) * 0.45) * 0.14;
+    return guard.angle + sweep;
+  }
+
   function canGuardSeePlayer(guard) {
     if (player.inShadow) return false;
 
@@ -165,8 +170,9 @@
     const dist = Math.hypot(dx, dy);
     if (dist > guard.visionRange) return false;
 
+    const beamAngle = getGuardBeamAngle(guard);
     const angleToPlayer = Math.atan2(dy, dx);
-    let angleDiff = angleToPlayer - guard.angle;
+    let angleDiff = angleToPlayer - beamAngle;
     while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
     while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
     if (Math.abs(angleDiff) > guard.visionHalfAngle) return false;
@@ -354,10 +360,29 @@
   function drawGuards() {
     for (const guard of guards) {
       ctx.save();
-      // Realistic wall-clipped vision cone
-      const rays = 28;
-      const startAngle = guard.angle - guard.visionHalfAngle;
-      const endAngle = guard.angle + guard.visionHalfAngle;
+      const beamAngle = getGuardBeamAngle(guard);
+      const rays = 32;
+      const startAngle = beamAngle - guard.visionHalfAngle;
+      const endAngle = beamAngle + guard.visionHalfAngle;
+
+      // Smooth radial lighting for the flashlight beam
+      const beamGrad = ctx.createRadialGradient(
+        guard.x,
+        guard.y,
+        6,
+        guard.x,
+        guard.y,
+        guard.visionRange
+      );
+      if (guard.alerted) {
+        beamGrad.addColorStop(0, "rgba(248, 113, 113, 0.55)");
+        beamGrad.addColorStop(0.6, "rgba(239, 68, 68, 0.25)");
+        beamGrad.addColorStop(1, "rgba(239, 68, 68, 0.02)");
+      } else {
+        beamGrad.addColorStop(0, "rgba(254, 240, 138, 0.42)");
+        beamGrad.addColorStop(0.55, "rgba(250, 204, 21, 0.16)");
+        beamGrad.addColorStop(1, "rgba(250, 204, 21, 0.01)");
+      }
 
       ctx.beginPath();
       ctx.moveTo(guard.x, guard.y);
@@ -367,16 +392,14 @@
         ctx.lineTo(hit.x, hit.y);
       }
       ctx.closePath();
-      ctx.fillStyle = guard.alerted
-        ? "rgba(248, 113, 113, 0.28)"
-        : "rgba(250, 204, 21, 0.13)";
+      ctx.fillStyle = beamGrad;
       ctx.fill();
 
       // Animated guard body
       const stride = Math.sin(guard.animTime || 0) * 1.4;
       ctx.translate(guard.x, guard.y);
       ctx.save();
-      ctx.rotate(guard.angle);
+      ctx.rotate(beamAngle);
       ctx.translate(0, stride);
 
       ctx.beginPath();
@@ -387,10 +410,10 @@
       ctx.strokeStyle = "#fef3c7";
       ctx.stroke();
 
-      // Guard visor
+      // Flashlight lens glow
       ctx.beginPath();
-      ctx.arc(guard.radius * 0.45, 0, 3, 0, Math.PI * 2);
-      ctx.fillStyle = "#451a03";
+      ctx.arc(guard.radius * 0.55, 0, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = guard.alerted ? "#fecaca" : "#fef08a";
       ctx.fill();
       ctx.restore();
 
@@ -485,8 +508,8 @@
 
     ctx.textAlign = "center";
     ctx.fillStyle = "#f87171";
-    ctx.font = "700 34px Segoe UI, sans-serif";
-    ctx.fillText("CAUGHT!", canvas.width / 2, canvas.height / 2 - 12);
+    ctx.font = "700 32px Segoe UI, sans-serif";
+    ctx.fillText("DETECTED! CAUGHT BY GUARD", canvas.width / 2, canvas.height / 2 - 12);
 
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "500 15px Segoe UI, sans-serif";
