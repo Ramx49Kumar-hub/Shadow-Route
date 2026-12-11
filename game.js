@@ -1297,6 +1297,8 @@
   let lastTimestamp = 0;
   let gameOver = false;
   let levelComplete = false;
+  let transitionAlpha = 0;
+  let particles = [];
 
   function loadLevel(index) {
     currentLevelIndex = index;
@@ -1340,6 +1342,8 @@
     elapsedSeconds = 0;
     gameOver = false;
     levelComplete = false;
+    transitionAlpha = 1;
+    particles = [];
     gameOverOverlay.classList.add("hidden");
 
     const levelNum = String(currentLevelIndex + 1).padStart(2, "0");
@@ -1360,9 +1364,28 @@
     gameOverOverlay.classList.remove("hidden");
   }
 
+  function spawnCompletionParticles(x, y) {
+    particles = [];
+    for (let i = 0; i < 22; i++) {
+      const angle = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
+      const speed = 60 + Math.random() * 110;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.9 + Math.random() * 0.4,
+        maxLife: 1.3,
+        size: 2 + Math.random() * 2.5,
+        color: i % 2 === 0 ? "#34d399" : "#38bdf8",
+      });
+    }
+  }
+
   function triggerLevelComplete() {
     gameOver = true;
     levelComplete = true;
+    spawnCompletionParticles(exitZone.x, exitZone.y);
     const isLastAvailable = currentLevelIndex >= levels.length - 1;
     const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
     const secs = String(Math.floor(elapsedSeconds % 60)).padStart(2, "0");
@@ -1510,6 +1533,20 @@
 
   // --- Update ---
   function update(dt) {
+    if (transitionAlpha > 0) {
+      transitionAlpha = Math.max(0, transitionAlpha - dt * 2.8);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
     if (gameOver) return;
     elapsedSeconds += dt;
 
@@ -2091,6 +2128,18 @@
     ctx.restore();
   }
 
+  function drawParticles() {
+    for (const p of particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (powerFailurePeriod > 0 && lightsOn) {
@@ -2106,7 +2155,12 @@
     drawGuards();
     drawWalls();
     drawPlayer();
+    drawParticles();
     drawBlackoutOverlay();
+    if (transitionAlpha > 0) {
+      ctx.fillStyle = `rgba(5, 7, 10, ${transitionAlpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
   }
 
   // --- Main Loop ---
