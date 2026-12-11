@@ -100,6 +100,38 @@
 
   let elapsedSeconds = 0;
   let lastTimestamp = 0;
+  let gameOver = false;
+
+  function resetGame() {
+    player.x = 90;
+    player.y = 450;
+    player.vx = 0;
+    player.vy = 0;
+    player.angle = 0;
+    player.state = "idle";
+    player.inShadow = false;
+
+    guards[0].x = 280;
+    guards[0].y = 160;
+    guards[0].targetIndex = 1;
+    guards[0].angle = 0;
+    guards[0].alerted = false;
+
+    guards[1].x = 740;
+    guards[1].y = 130;
+    guards[1].targetIndex = 1;
+    guards[1].angle = Math.PI / 2;
+    guards[1].alerted = false;
+
+    elapsedSeconds = 0;
+    gameOver = false;
+  }
+
+  window.addEventListener("keydown", (event) => {
+    if (gameOver && event.key.toLowerCase() === "r") {
+      resetGame();
+    }
+  });
 
   // --- Collision Helpers ---
   function circleRectCollides(cx, cy, cr, rect) {
@@ -159,6 +191,7 @@
         guard.y += (dy / dist) * guard.speed * dt;
       }
 
+      guard.animTime = (guard.animTime || 0) + dt * 7;
       guard.alerted = canGuardSeePlayer(guard);
       if (guard.alerted) anyAlerted = true;
     }
@@ -174,6 +207,7 @@
 
   // --- Update ---
   function update(dt) {
+    if (gameOver) return;
     elapsedSeconds += dt;
 
     let moveX = 0;
@@ -234,6 +268,9 @@
 
     player.inShadow = shadowZones.some((zone) => isPointInRect(player.x, player.y, zone));
     const isDetected = updateGuards(dt);
+    if (isDetected) {
+      gameOver = true;
+    }
 
     updateHud(isDetected);
   }
@@ -302,28 +339,46 @@
     }
   }
 
+  function castVisionRay(ox, oy, angle, maxDist) {
+    const step = 6;
+    for (let d = step; d <= maxDist; d += step) {
+      const px = ox + Math.cos(angle) * d;
+      const py = oy + Math.sin(angle) * d;
+      if (walls.some((wall) => isPointInRect(px, py, wall))) {
+        return { x: px, y: py };
+      }
+    }
+    return { x: ox + Math.cos(angle) * maxDist, y: oy + Math.sin(angle) * maxDist };
+  }
+
   function drawGuards() {
     for (const guard of guards) {
       ctx.save();
-      // Vision cone
+      // Realistic wall-clipped vision cone
+      const rays = 28;
+      const startAngle = guard.angle - guard.visionHalfAngle;
+      const endAngle = guard.angle + guard.visionHalfAngle;
+
       ctx.beginPath();
       ctx.moveTo(guard.x, guard.y);
-      ctx.arc(
-        guard.x,
-        guard.y,
-        guard.visionRange,
-        guard.angle - guard.visionHalfAngle,
-        guard.angle + guard.visionHalfAngle
-      );
+      for (let i = 0; i <= rays; i++) {
+        const a = startAngle + ((endAngle - startAngle) * i) / rays;
+        const hit = castVisionRay(guard.x, guard.y, a, guard.visionRange);
+        ctx.lineTo(hit.x, hit.y);
+      }
       ctx.closePath();
       ctx.fillStyle = guard.alerted
-        ? "rgba(248, 113, 113, 0.24)"
-        : "rgba(250, 204, 21, 0.12)";
+        ? "rgba(248, 113, 113, 0.28)"
+        : "rgba(250, 204, 21, 0.13)";
       ctx.fill();
 
-      // Guard body
+      // Animated guard body
+      const stride = Math.sin(guard.animTime || 0) * 1.4;
       ctx.translate(guard.x, guard.y);
+      ctx.save();
       ctx.rotate(guard.angle);
+      ctx.translate(0, stride);
+
       ctx.beginPath();
       ctx.arc(0, 0, guard.radius, 0, Math.PI * 2);
       ctx.fillStyle = guard.alerted ? "#ef4444" : "#f59e0b";
@@ -331,6 +386,22 @@
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#fef3c7";
       ctx.stroke();
+
+      // Guard visor
+      ctx.beginPath();
+      ctx.arc(guard.radius * 0.45, 0, 3, 0, Math.PI * 2);
+      ctx.fillStyle = "#451a03";
+      ctx.fill();
+      ctx.restore();
+
+      // Alert indicator (!)
+      if (guard.alerted) {
+        ctx.fillStyle = "#ef4444";
+        ctx.font = "700 16px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", 0, -guard.radius - 8);
+      }
+
       ctx.restore();
     }
   }
@@ -406,6 +477,23 @@
     ctx.restore();
   }
 
+  function drawGameOver() {
+    if (!gameOver) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(5, 7, 10, 0.72)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f87171";
+    ctx.font = "700 34px Segoe UI, sans-serif";
+    ctx.fillText("CAUGHT!", canvas.width / 2, canvas.height / 2 - 12);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "500 15px Segoe UI, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 22);
+    ctx.restore();
+  }
+
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawGrid();
@@ -414,6 +502,7 @@
     drawGuards();
     drawWalls();
     drawPlayer();
+    drawGameOver();
   }
 
   // --- Main Loop ---
