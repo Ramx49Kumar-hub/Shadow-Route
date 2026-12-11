@@ -10,6 +10,11 @@
     time: document.getElementById("hud-time"),
   };
 
+  const gameOverOverlay = document.getElementById("game-over-overlay");
+  const gameOverTitle = document.getElementById("game-over-title");
+  const gameOverSubtitle = document.getElementById("game-over-subtitle");
+  const restartBtn = document.getElementById("restart-btn");
+
   // --- Input Manager ---
   const keys = new Set();
 
@@ -32,11 +37,13 @@
     { x: 0, y: 520, w: 960, h: 20 },
     { x: 0, y: 0, w: 20, h: 540 },
     { x: 940, y: 0, w: 20, h: 540 },
-    // Interior stealth cover
+    // Interior stealth cover & solid obstacles
     { x: 180, y: 110, w: 36, h: 180 },
     { x: 350, y: 240, w: 200, h: 32 },
     { x: 640, y: 100, w: 36, h: 220 },
     { x: 640, y: 380, w: 180, h: 32 },
+    { x: 430, y: 360, w: 64, h: 64 },
+    { x: 260, y: 40, w: 48, h: 48 },
   ];
 
   const shadowZones = [
@@ -125,7 +132,17 @@
 
     elapsedSeconds = 0;
     gameOver = false;
+    gameOverOverlay.classList.add("hidden");
   }
+
+  function triggerGameOver(title, subtitle) {
+    gameOver = true;
+    gameOverTitle.textContent = title;
+    gameOverSubtitle.textContent = subtitle;
+    gameOverOverlay.classList.remove("hidden");
+  }
+
+  restartBtn.addEventListener("click", resetGame);
 
   window.addEventListener("keydown", (event) => {
     if (gameOver && event.key.toLowerCase() === "r") {
@@ -274,11 +291,19 @@
 
     player.inShadow = shadowZones.some((zone) => isPointInRect(player.x, player.y, zone));
     const isDetected = updateGuards(dt);
-    if (isDetected) {
-      gameOver = true;
+    const touchedGuard = guards.some((guard) => {
+      const hit = Math.hypot(player.x - guard.x, player.y - guard.y) < player.radius + guard.radius;
+      if (hit) guard.alerted = true;
+      return hit;
+    });
+
+    if (touchedGuard) {
+      triggerGameOver("CAUGHT!", "You collided with a security guard.");
+    } else if (isDetected) {
+      triggerGameOver("DETECTED!", "You were spotted in a guard's flashlight beam.");
     }
 
-    updateHud(isDetected);
+    updateHud(isDetected || touchedGuard);
   }
 
   function updateHud(isDetected) {
@@ -525,7 +550,6 @@
     drawGuards();
     drawWalls();
     drawPlayer();
-    drawGameOver();
   }
 
   // --- Main Loop ---

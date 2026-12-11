@@ -32,6 +32,13 @@
 
     <main class="canvas-wrapper">
       <canvas id="game-canvas" width="960" height="540"></canvas>
+      <div id="game-over-overlay" class="game-over-overlay hidden">
+        <div class="game-over-card">
+          <h2 id="game-over-title">CAUGHT!</h2>
+          <p id="game-over-subtitle">You were spotted by a security guard.</p>
+          <button id="restart-btn" type="button">Restart Mission</button>
+        </div>
+      </div>
       <div class="controls-hint">
         <span>Move: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or <kbd>Arrows</kbd></span>
         <span>Sneak: <kbd>Shift</kbd></span>
