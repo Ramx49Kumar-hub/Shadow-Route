@@ -76,8 +76,18 @@
         <div class="menu-card">
           <h2 class="menu-heading">SETTINGS</h2>
           <div class="settings-row">
-            <span>Audio &amp; Music</span>
-            <button id="btn-settings-audio" class="btn-secondary" type="button">Enabled</button>
+            <span>Music</span>
+            <div class="settings-controls">
+              <input id="music-volume" class="volume-slider" type="range" min="0" max="100" value="70" />
+              <button id="btn-settings-music" class="btn-secondary" type="button">ON</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span>Sound Effects</span>
+            <div class="settings-controls">
+              <input id="sfx-volume" class="volume-slider" type="range" min="0" max="100" value="80" />
+              <button id="btn-settings-sfx" class="btn-secondary" type="button">ON</button>
+            </div>
           </div>
           <div class="settings-row">
             <span>Saved Progress</span>

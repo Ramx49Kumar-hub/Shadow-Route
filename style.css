@@ -363,8 +363,20 @@ kbd {
   background: #111824;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   font-size: 0.9rem;
+}
+
+.settings-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volume-slider {
+  width: 90px;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
 }
 
 .howto-list {

@@ -32,7 +32,10 @@
   const btnSettings = document.getElementById("btn-settings");
   const btnHowto = document.getElementById("btn-howto");
   const btnLevelsBack = document.getElementById("btn-levels-back");
-  const btnSettingsAudio = document.getElementById("btn-settings-audio");
+  const btnSettingsMusic = document.getElementById("btn-settings-music");
+  const btnSettingsSfx = document.getElementById("btn-settings-sfx");
+  const musicVolumeSlider = document.getElementById("music-volume");
+  const sfxVolumeSlider = document.getElementById("sfx-volume");
   const btnResetProgress = document.getElementById("btn-reset-progress");
   const btnSettingsBack = document.getElementById("btn-settings-back");
   const btnHowtoBack = document.getElementById("btn-howto-back");
@@ -41,10 +44,49 @@
   const btnPauseMenu = document.getElementById("btn-pause-menu");
 
   // --- Lightweight Web Audio Engine ---
+  const AUDIO_KEY = "shadowRouteAudio";
   let audioCtx = null;
-  let isMuted = false;
   let bgmInterval = null;
   let stepSoundTimer = 0;
+
+  function loadAudioPrefs() {
+    try {
+      const raw = localStorage.getItem(AUDIO_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      // Ignore malformed storage
+    }
+    return {
+      isMuted: false,
+      musicEnabled: true,
+      sfxEnabled: true,
+      musicVolume: 0.7,
+      sfxVolume: 0.8,
+    };
+  }
+
+  const audioPrefs = loadAudioPrefs();
+  let isMuted = Boolean(audioPrefs.isMuted);
+  let musicEnabled = audioPrefs.musicEnabled !== false;
+  let sfxEnabled = audioPrefs.sfxEnabled !== false;
+  let musicVolume = typeof audioPrefs.musicVolume === "number" ? audioPrefs.musicVolume : 0.7;
+  let sfxVolume = typeof audioPrefs.sfxVolume === "number" ? audioPrefs.sfxVolume : 0.8;
+
+  function saveAudioPrefs() {
+    localStorage.setItem(
+      AUDIO_KEY,
+      JSON.stringify({ isMuted, musicEnabled, sfxEnabled, musicVolume, sfxVolume })
+    );
+  }
+
+  function syncAudioUI() {
+    muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    btnSettingsMusic.textContent = musicEnabled ? "ON" : "OFF";
+    btnSettingsSfx.textContent = sfxEnabled ? "ON" : "OFF";
+    musicVolumeSlider.value = String(Math.round(musicVolume * 100));
+    sfxVolumeSlider.value = String(Math.round(sfxVolume * 100));
+  }
+  syncAudioUI();
 
   function ensureAudio() {
     if (!audioCtx) {
@@ -61,14 +103,20 @@
     }
   }
 
-  function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+  function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0, isMusic = false) {
     if (isMuted || !audioCtx) return;
+    if (isMusic && (!musicEnabled || musicVolume <= 0)) return;
+    if (!isMusic && (!sfxEnabled || sfxVolume <= 0)) return;
+
+    const scaledVol = volume * (isMusic ? musicVolume : sfxVolume);
+    if (scaledVol <= 0.001) return;
+
     const now = audioCtx.currentTime + delay;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(volume, now);
+    gain.gain.setValueAtTime(scaledVol, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -77,13 +125,21 @@
   }
 
   function startBackgroundMusic() {
-    const notes = [110, 110, 130.81, 98];
+    const gameplayNotes = [110, 110, 130.81, 98];
+    const menuNotes = [98, 110, 123.47, 110];
     let step = 0;
     bgmInterval = setInterval(() => {
-      if (isMuted || !audioCtx || gameOver) return;
-      playTone(notes[step % notes.length], 0.45, "triangle", 0.035);
+      if (isMuted || !musicEnabled || !audioCtx) return;
+      const inMenuOrPause = inMenu || isPaused || gameOver;
+      const notes = inMenuOrPause ? menuNotes : gameplayNotes;
+      const vol = inMenuOrPause ? 0.022 : 0.04;
+      playTone(notes[step % notes.length], 0.5, "triangle", vol, 0, true);
       step++;
     }, 650);
+  }
+
+  function playUiClickSfx() {
+    playTone(420, 0.04, "sine", 0.04);
   }
 
   function playStepSfx(isSneaking) {
@@ -109,7 +165,8 @@
   muteBtn.addEventListener("click", () => {
     ensureAudio();
     isMuted = !isMuted;
-    muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    saveAudioPrefs();
+    syncAudioUI();
   });
 
   // --- Input Manager ---
@@ -1633,9 +1690,38 @@
 
   btnSettings.addEventListener("click", () => {
     ensureAudio();
-    btnSettingsAudio.textContent = isMuted ? "Muted" : "Enabled";
+    playUiClickSfx();
+    syncAudioUI();
     hideAllMenus();
     settingsOverlay.classList.remove("hidden");
+  });
+
+  btnSettingsMusic.addEventListener("click", () => {
+    ensureAudio();
+    musicEnabled = !musicEnabled;
+    saveAudioPrefs();
+    syncAudioUI();
+    playUiClickSfx();
+  });
+
+  btnSettingsSfx.addEventListener("click", () => {
+    ensureAudio();
+    sfxEnabled = !sfxEnabled;
+    saveAudioPrefs();
+    syncAudioUI();
+    playUiClickSfx();
+  });
+
+  musicVolumeSlider.addEventListener("input", () => {
+    ensureAudio();
+    musicVolume = Number(musicVolumeSlider.value) / 100;
+    saveAudioPrefs();
+  });
+
+  sfxVolumeSlider.addEventListener("input", () => {
+    ensureAudio();
+    sfxVolume = Number(sfxVolumeSlider.value) / 100;
+    saveAudioPrefs();
   });
 
   btnHowto.addEventListener("click", () => {
@@ -1645,15 +1731,9 @@
   });
 
   btnLevelsBack.addEventListener("click", () => {
+    playUiClickSfx();
     hideAllMenus();
     mainMenuOverlay.classList.remove("hidden");
-  });
-
-  btnSettingsAudio.addEventListener("click", () => {
-    ensureAudio();
-    isMuted = !isMuted;
-    muteBtn.textContent = isMuted ? "🔇" : "🔊";
-    btnSettingsAudio.textContent = isMuted ? "Muted" : "Enabled";
   });
 
   btnResetProgress.addEventListener("click", () => {
