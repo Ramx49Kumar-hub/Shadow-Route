@@ -974,6 +974,127 @@
         },
       ],
     },
+    {
+      name: "Shadow Trap",
+      spawn: { x: 75, y: 460 },
+      exit: { x: 880, y: 80, r: 22 },
+      walls: [
+        { x: 200, y: 120, w: 30, h: 270 },
+        { x: 410, y: 150, w: 30, h: 270 },
+        { x: 640, y: 100, w: 30, h: 280 },
+      ],
+      shadowZones: [
+        { x: 95, y: 230, w: 80, h: 90, flickerPeriod: 3.4, phase: 0 },
+        { x: 265, y: 375, w: 95, h: 85, flickerPeriod: 3.2, phase: 1.1 },
+        { x: 265, y: 105, w: 95, h: 85, flickerPeriod: 3.2, phase: 2.3 },
+        { x: 475, y: 240, w: 100, h: 90, flickerPeriod: 3.0, phase: 0.6 },
+        { x: 710, y: 350, w: 100, h: 90, flickerPeriod: 3.2, phase: 1.9 },
+        { x: 710, y: 120, w: 100, h: 85, flickerPeriod: 3.0, phase: 2.8 },
+      ],
+      lasers: [
+        { baseX: 230, baseY: 260, length: 180, axis: "x", moveAxis: "y", amp: 120, speed: 2.0, phase: 0.4 },
+        { baseX: 670, baseY: 250, length: 210, axis: "x", moveAxis: "y", amp: 130, speed: 2.2, phase: 1.6 },
+      ],
+      guards: [
+        {
+          x: 320,
+          y: 120,
+          radius: 12,
+          speed: 135,
+          angle: Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 320, y: 110 },
+            { x: 320, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 535,
+          y: 440,
+          radius: 12,
+          speed: 140,
+          angle: -Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 535, y: 440 },
+            { x: 535, y: 100 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Last Corridor",
+      spawn: { x: 65, y: 270 },
+      exit: { x: 890, y: 270, r: 22 },
+      walls: [
+        { x: 170, y: 90, w: 30, h: 140 },
+        { x: 170, y: 310, w: 30, h: 140 },
+        { x: 370, y: 150, w: 30, h: 240 },
+        { x: 570, y: 70, w: 30, h: 150 },
+        { x: 570, y: 320, w: 30, h: 150 },
+        { x: 770, y: 150, w: 30, h: 240 },
+      ],
+      movingObstacles: [
+        { baseX: 270, baseY: 225, w: 38, h: 75, axis: "y", amp: 115, speed: 1.8, phase: 0 },
+        { baseX: 665, baseY: 225, w: 38, h: 75, axis: "y", amp: 115, speed: 2.0, phase: 1.7 },
+      ],
+      shadowZones: [
+        // Connected shadow paths
+        { x: 80, y: 185, w: 75, h: 75 },
+        { x: 150, y: 235, w: 95, h: 70 },
+        { x: 245, y: 110, w: 100, h: 75 },
+        { x: 425, y: 365, w: 110, h: 75 },
+        { x: 500, y: 235, w: 100, h: 70 },
+        { x: 635, y: 105, w: 105, h: 75 },
+        { x: 750, y: 370, w: 105, h: 75 },
+      ],
+      spotlights: [
+        { x: 315, y: 425, angle: -Math.PI / 2, angularSpeed: 1.55, range: 215, halfAngle: Math.PI / 7.5 },
+        { x: 705, y: 105, angle: Math.PI / 2, angularSpeed: -1.6, range: 215, halfAngle: Math.PI / 7.5 },
+      ],
+      cameras: [
+        { x: 200, y: 110, baseAngle: 0.35, sweepAmp: 0.85, speed: 1.85, range: 215, halfAngle: Math.PI / 7 },
+        { x: 600, y: 430, baseAngle: -0.35, sweepAmp: 0.85, speed: 1.9, range: 215, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 470,
+          y: 100,
+          radius: 12,
+          speed: 140,
+          angle: Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 470, y: 100 },
+            { x: 470, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 840,
+          y: 435,
+          radius: 12,
+          speed: 145,
+          angle: -Math.PI / 2,
+          visionRange: 205,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 840, y: 435 },
+            { x: 840, y: 100 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
