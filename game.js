@@ -1785,8 +1785,20 @@
         if (dist > 8) {
           const targetAngle = Math.atan2(dy, dx);
           guard.angle = lerpAngle(guard.angle, targetAngle, Math.min(1, 9 * dt));
-          guard.x += (dx / dist) * (guard.speed * 1.1) * dt;
-          guard.y += (dy / dist) * (guard.speed * 1.1) * dt;
+          const stepX = (dx / dist) * (guard.speed * 1.1) * dt;
+          const stepY = (dy / dist) * (guard.speed * 1.1) * dt;
+          let moved = false;
+          if (!walls.some((w) => circleRectCollides(guard.x + stepX, guard.y, guard.radius, w))) {
+            guard.x += stepX;
+            moved = true;
+          }
+          if (!walls.some((w) => circleRectCollides(guard.x, guard.y + stepY, guard.radius, w))) {
+            guard.y += stepY;
+            moved = true;
+          }
+          if (!moved && !seesPlayer) {
+            guard.searchTimer -= dt * 2;
+          }
         } else {
           // Look around at last known position
           guard.angle += Math.sin(elapsedSeconds * 3.5) * 1.6 * dt;
