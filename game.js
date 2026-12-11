@@ -31,6 +31,7 @@
   const btnHowto = document.getElementById("btn-howto");
   const btnLevelsBack = document.getElementById("btn-levels-back");
   const btnSettingsAudio = document.getElementById("btn-settings-audio");
+  const btnResetProgress = document.getElementById("btn-reset-progress");
   const btnSettingsBack = document.getElementById("btn-settings-back");
   const btnHowtoBack = document.getElementById("btn-howto-back");
   const btnResume = document.getElementById("btn-resume");
@@ -1393,7 +1394,38 @@
   let levelComplete = false;
   let isPaused = true;
   let inMenu = true;
-  let highestUnlocked = Math.max(1, Number(localStorage.getItem("shadowRouteUnlocked") || 1));
+  const SAVE_KEY = "shadowRouteSave";
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          highestUnlocked: Math.max(1, Math.min(20, Number(parsed.highestUnlocked) || 1)),
+          completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+        };
+      }
+    } catch {
+      // Ignore malformed storage
+    }
+    return {
+      highestUnlocked: Math.max(1, Number(localStorage.getItem("shadowRouteUnlocked") || 1)),
+      completedLevels: [],
+    };
+  }
+
+  function saveProgress() {
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({ highestUnlocked, completedLevels })
+    );
+    localStorage.setItem("shadowRouteUnlocked", String(highestUnlocked));
+  }
+
+  const saved = loadProgress();
+  let highestUnlocked = saved.highestUnlocked;
+  let completedLevels = saved.completedLevels;
   let transitionAlpha = 0;
   let particles = [];
 
@@ -1483,10 +1515,14 @@
   function triggerLevelComplete() {
     gameOver = true;
     levelComplete = true;
-    if (currentLevelIndex + 2 > highestUnlocked && currentLevelIndex + 2 <= levels.length) {
-      highestUnlocked = currentLevelIndex + 2;
-      localStorage.setItem("shadowRouteUnlocked", String(highestUnlocked));
+    const completedNum = currentLevelIndex + 1;
+    if (!completedLevels.includes(completedNum)) {
+      completedLevels.push(completedNum);
     }
+    if (completedNum + 1 > highestUnlocked && completedNum + 1 <= levels.length) {
+      highestUnlocked = completedNum + 1;
+    }
+    saveProgress();
     playLevelCompleteSfx();
     spawnCompletionParticles(exitZone.x, exitZone.y);
     const isLastAvailable = currentLevelIndex >= levels.length - 1;
@@ -1527,8 +1563,9 @@
       btn.type = "button";
       btn.className = "level-tile";
       const unlocked = i + 1 <= highestUnlocked;
+      const completed = completedLevels.includes(i + 1);
       btn.disabled = !unlocked;
-      btn.textContent = unlocked ? `Lv ${i + 1}` : `🔒 ${i + 1}`;
+      btn.textContent = !unlocked ? `🔒 ${i + 1}` : completed ? `✓ Lv ${i + 1}` : `Lv ${i + 1}`;
       btn.title = levels[i].name;
       if (unlocked) {
         btn.addEventListener("click", () => {
@@ -1587,6 +1624,15 @@
     isMuted = !isMuted;
     muteBtn.textContent = isMuted ? "🔇" : "🔊";
     btnSettingsAudio.textContent = isMuted ? "Muted" : "Enabled";
+  });
+
+  btnResetProgress.addEventListener("click", () => {
+    if (window.confirm("Reset all unlocked and completed level progress?")) {
+      highestUnlocked = 1;
+      completedLevels = [];
+      saveProgress();
+      loadLevel(0);
+    }
   });
 
   btnSettingsBack.addEventListener("click", () => {
