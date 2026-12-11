@@ -48,6 +48,40 @@
 
   const exitZone = { x: 860, y: 440, r: 22 };
 
+  // --- Guards (Patrol & Vision Cone) ---
+  const guards = [
+    {
+      x: 280,
+      y: 160,
+      radius: 12,
+      speed: 85,
+      angle: 0,
+      visionRange: 185,
+      visionHalfAngle: Math.PI / 5,
+      waypoints: [
+        { x: 280, y: 160 },
+        { x: 560, y: 160 },
+      ],
+      targetIndex: 1,
+      alerted: false,
+    },
+    {
+      x: 740,
+      y: 130,
+      radius: 12,
+      speed: 75,
+      angle: Math.PI / 2,
+      visionRange: 175,
+      visionHalfAngle: Math.PI / 5,
+      waypoints: [
+        { x: 740, y: 130 },
+        { x: 740, y: 340 },
+      ],
+      targetIndex: 1,
+      alerted: false,
+    },
+  ];
+
   // --- Player State ---
   const player = {
     x: 90,
@@ -78,6 +112,57 @@
 
   function isPointInRect(px, py, rect) {
     return px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h;
+  }
+
+  function segmentIntersectsRect(x1, y1, x2, y2, rect) {
+    const steps = 16;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const px = x1 + (x2 - x1) * t;
+      const py = y1 + (y2 - y1) * t;
+      if (isPointInRect(px, py, rect)) return true;
+    }
+    return false;
+  }
+
+  function canGuardSeePlayer(guard) {
+    if (player.inShadow) return false;
+
+    const dx = player.x - guard.x;
+    const dy = player.y - guard.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > guard.visionRange) return false;
+
+    const angleToPlayer = Math.atan2(dy, dx);
+    let angleDiff = angleToPlayer - guard.angle;
+    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+    if (Math.abs(angleDiff) > guard.visionHalfAngle) return false;
+
+    return !walls.some((wall) => segmentIntersectsRect(guard.x, guard.y, player.x, player.y, wall));
+  }
+
+  function updateGuards(dt) {
+    let anyAlerted = false;
+    for (const guard of guards) {
+      const target = guard.waypoints[guard.targetIndex];
+      const dx = target.x - guard.x;
+      const dy = target.y - guard.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 4) {
+        guard.targetIndex = (guard.targetIndex + 1) % guard.waypoints.length;
+      } else {
+        const targetAngle = Math.atan2(dy, dx);
+        guard.angle = lerpAngle(guard.angle, targetAngle, Math.min(1, 8 * dt));
+        guard.x += (dx / dist) * guard.speed * dt;
+        guard.y += (dy / dist) * guard.speed * dt;
+      }
+
+      guard.alerted = canGuardSeePlayer(guard);
+      if (guard.alerted) anyAlerted = true;
+    }
+    return anyAlerted;
   }
 
   function lerpAngle(current, target, t) {
@@ -148,21 +233,25 @@
     }
 
     player.inShadow = shadowZones.some((zone) => isPointInRect(player.x, player.y, zone));
+    const isDetected = updateGuards(dt);
 
-    updateHud(isSneaking);
+    updateHud(isDetected);
   }
 
-  function updateHud(isSneaking) {
+  function updateHud(isDetected) {
     const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
     const secs = String(Math.floor(elapsedSeconds % 60)).padStart(2, "0");
     hudElements.time.textContent = `${mins}:${secs}`;
 
     if (player.inShadow) {
-      hudElements.stealth.textContent = "SHADOWED";
-    } else if (isSneaking) {
-      hudElements.stealth.textContent = "SNEAKING";
+      hudElements.stealth.textContent = "SAFE";
+      hudElements.stealth.className = "hud-value status-safe";
+    } else if (isDetected) {
+      hudElements.stealth.textContent = "EXPOSED";
+      hudElements.stealth.className = "hud-value status-exposed";
     } else {
-      hudElements.stealth.textContent = "HIDDEN";
+      hudElements.stealth.textContent = "EXPOSED";
+      hudElements.stealth.className = "hud-value status-exposed";
     }
   }
 
@@ -188,14 +277,61 @@
   }
 
   function drawShadowZones() {
+    const glowPulse = 0.75 + 0.25 * Math.sin(elapsedSeconds * 2.5);
+
     for (const zone of shadowZones) {
-      ctx.fillStyle = "rgba(2, 6, 14, 0.65)";
+      ctx.save();
+      // Deep shadow fill
+      ctx.fillStyle = "rgba(4, 12, 28, 0.78)";
       ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
 
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
-      ctx.setLineDash([5, 5]);
+      // Glowing blue inner aura
+      ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
+      ctx.shadowBlur = 16 * glowPulse;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * glowPulse})`;
+      ctx.lineWidth = 2;
       ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
+
+      // Subtle dashed inner border
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.28)";
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(zone.x + 4, zone.y + 4, zone.w - 8, zone.h - 8);
       ctx.setLineDash([]);
+      ctx.restore();
+    }
+  }
+
+  function drawGuards() {
+    for (const guard of guards) {
+      ctx.save();
+      // Vision cone
+      ctx.beginPath();
+      ctx.moveTo(guard.x, guard.y);
+      ctx.arc(
+        guard.x,
+        guard.y,
+        guard.visionRange,
+        guard.angle - guard.visionHalfAngle,
+        guard.angle + guard.visionHalfAngle
+      );
+      ctx.closePath();
+      ctx.fillStyle = guard.alerted
+        ? "rgba(248, 113, 113, 0.24)"
+        : "rgba(250, 204, 21, 0.12)";
+      ctx.fill();
+
+      // Guard body
+      ctx.translate(guard.x, guard.y);
+      ctx.rotate(guard.angle);
+      ctx.beginPath();
+      ctx.arc(0, 0, guard.radius, 0, Math.PI * 2);
+      ctx.fillStyle = guard.alerted ? "#ef4444" : "#f59e0b";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fef3c7";
+      ctx.stroke();
+      ctx.restore();
     }
   }
 
@@ -275,6 +411,7 @@
     drawGrid();
     drawShadowZones();
     drawExitZone();
+    drawGuards();
     drawWalls();
     drawPlayer();
   }

@@ -90,9 +90,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.status-hidden {
+.status-hidden,
+.status-safe {
   color: var(--accent-emerald);
-  text-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+  text-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+}
+
+.status-exposed {
+  color: #f87171;
+  text-shadow: 0 0 8px rgba(248, 113, 113, 0.5);
 }
 
 .canvas-wrapper {
