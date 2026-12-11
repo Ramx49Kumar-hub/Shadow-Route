@@ -1095,6 +1095,170 @@
         },
       ],
     },
+    {
+      name: "Ultimate Escape",
+      spawn: { x: 65, y: 465 },
+      exit: { x: 885, y: 75, r: 22 },
+      walls: [
+        { x: 170, y: 120, w: 30, h: 280 },
+        { x: 350, y: 70, w: 30, h: 240 },
+        { x: 350, y: 370, w: 30, h: 120 },
+        { x: 540, y: 140, w: 30, h: 270 },
+        { x: 730, y: 70, w: 30, h: 250 },
+        { x: 730, y: 380, w: 30, h: 110 },
+      ],
+      shadowZones: [
+        { x: 75, y: 220, w: 75, h: 85, flickerPeriod: 3.6, phase: 0 },
+        { x: 230, y: 390, w: 90, h: 75, flickerPeriod: 3.4, phase: 1.2 },
+        { x: 230, y: 110, w: 90, h: 75, flickerPeriod: 3.4, phase: 2.4 },
+        { x: 415, y: 240, w: 95, h: 85, flickerPeriod: 3.2, phase: 0.7 },
+        { x: 605, y: 380, w: 95, h: 80, flickerPeriod: 3.3, phase: 1.8 },
+        { x: 605, y: 110, w: 95, h: 80, flickerPeriod: 3.3, phase: 2.9 },
+        { x: 790, y: 220, w: 95, h: 85, flickerPeriod: 3.2, phase: 0.4 },
+      ],
+      lasers: [
+        { baseX: 200, baseY: 255, length: 150, axis: "x", moveAxis: "y", amp: 115, speed: 2.1, phase: 0.5 },
+      ],
+      spotlights: [
+        { x: 455, y: 100, angle: Math.PI / 2, angularSpeed: 1.65, range: 215, halfAngle: Math.PI / 7.5 },
+      ],
+      cameras: [
+        { x: 200, y: 140, baseAngle: 0.35, sweepAmp: 0.85, speed: 1.9, range: 210, halfAngle: Math.PI / 7 },
+        { x: 570, y: 390, baseAngle: -0.35, sweepAmp: 0.85, speed: 1.95, range: 215, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 275,
+          y: 120,
+          radius: 12,
+          speed: 140,
+          angle: Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 275, y: 110 },
+            { x: 275, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 465,
+          y: 440,
+          radius: 12,
+          speed: 145,
+          angle: -Math.PI / 2,
+          visionRange: 205,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 465, y: 440 },
+            { x: 465, y: 110 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 840,
+          y: 445,
+          radius: 12,
+          speed: 150,
+          angle: -Math.PI / 2,
+          visionRange: 205,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 840, y: 445 },
+            { x: 840, y: 150 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Final Shadow",
+      spawn: { x: 70, y: 270 },
+      exit: { x: 890, y: 270, r: 24 },
+      walls: [
+        { x: 165, y: 80, w: 30, h: 150 },
+        { x: 165, y: 310, w: 30, h: 150 },
+        { x: 350, y: 140, w: 30, h: 260 },
+        { x: 540, y: 70, w: 30, h: 155 },
+        { x: 540, y: 315, w: 30, h: 155 },
+        { x: 730, y: 140, w: 30, h: 260 },
+      ],
+      movingObstacles: [
+        { baseX: 255, baseY: 225, w: 36, h: 75, axis: "y", amp: 120, speed: 2.0, phase: 0 },
+        { baseX: 635, baseY: 225, w: 36, h: 75, axis: "y", amp: 120, speed: 2.1, phase: 1.5 },
+      ],
+      shadowZones: [
+        { x: 80, y: 170, w: 70, h: 75, flickerPeriod: 3.4, phase: 0 },
+        { x: 220, y: 380, w: 95, h: 75, flickerPeriod: 3.2, phase: 1.0 },
+        { x: 220, y: 85, w: 95, h: 75, flickerPeriod: 3.2, phase: 2.1 },
+        { x: 410, y: 230, w: 95, h: 85, flickerPeriod: 3.0, phase: 0.5 },
+        { x: 595, y: 380, w: 95, h: 75, flickerPeriod: 3.2, phase: 1.6 },
+        { x: 595, y: 85, w: 95, h: 75, flickerPeriod: 3.2, phase: 2.7 },
+        { x: 790, y: 225, w: 75, h: 90, flickerPeriod: 3.0, phase: 0.9 },
+      ],
+      spotlights: [
+        { x: 310, y: 425, angle: -Math.PI / 2, angularSpeed: 1.7, range: 220, halfAngle: Math.PI / 7.5 },
+        { x: 690, y: 110, angle: Math.PI / 2, angularSpeed: -1.75, range: 220, halfAngle: Math.PI / 7.5 },
+      ],
+      cameras: [
+        { x: 195, y: 105, baseAngle: 0.35, sweepAmp: 0.9, speed: 2.0, range: 220, halfAngle: Math.PI / 7 },
+        { x: 570, y: 430, baseAngle: -0.35, sweepAmp: 0.9, speed: 2.0, range: 220, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 270,
+          y: 115,
+          radius: 12,
+          speed: 145,
+          angle: Math.PI / 2,
+          visionRange: 205,
+          visionHalfAngle: Math.PI / 4.4,
+          waypoints: [
+            { x: 270, y: 115 },
+            { x: 270, y: 430 },
+            { x: 320, y: 270 },
+            { x: 230, y: 270 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 460,
+          y: 435,
+          radius: 12,
+          speed: 150,
+          angle: -Math.PI / 2,
+          visionRange: 205,
+          visionHalfAngle: Math.PI / 4.4,
+          waypoints: [
+            { x: 460, y: 435 },
+            { x: 460, y: 100 },
+            { x: 510, y: 265 },
+            { x: 405, y: 265 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 840,
+          y: 110,
+          radius: 12,
+          speed: 155,
+          angle: Math.PI / 2,
+          visionRange: 210,
+          visionHalfAngle: Math.PI / 4.4,
+          waypoints: [
+            { x: 840, y: 110 },
+            { x: 840, y: 435 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
@@ -1201,7 +1365,7 @@
     const score = Math.max(100, Math.round(1000 - elapsedSeconds * 15)) + (currentLevelIndex + 1) * 100;
 
     gameOverTitle.textContent = isLastAvailable
-      ? `ALL ${levels.length} LEVELS COMPLETE!`
+      ? `VICTORY! ALL ${levels.length} LEVELS COMPLETE!`
       : "LEVEL COMPLETE!";
     gameOverTitle.style.color = "#34d399";
     gameOverSubtitle.textContent = `${levels[currentLevelIndex].name} — Score: ${score} | Time: ${mins}:${secs}`;
