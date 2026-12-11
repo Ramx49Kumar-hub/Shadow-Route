@@ -30,64 +30,171 @@
     keys.delete(event.key.toLowerCase());
   });
 
-  // --- Level Geometry (Foundation Room) ---
-  const walls = [
-    // Outer boundary
+  // --- Level Definitions (Levels 1 - 3) ---
+  const outerWalls = [
     { x: 0, y: 0, w: 960, h: 20 },
     { x: 0, y: 520, w: 960, h: 20 },
     { x: 0, y: 0, w: 20, h: 540 },
     { x: 940, y: 0, w: 20, h: 540 },
-    // Interior stealth cover & solid obstacles
-    { x: 180, y: 110, w: 36, h: 180 },
-    { x: 350, y: 240, w: 200, h: 32 },
-    { x: 640, y: 100, w: 36, h: 220 },
-    { x: 640, y: 380, w: 180, h: 32 },
-    { x: 430, y: 360, w: 64, h: 64 },
-    { x: 260, y: 40, w: 48, h: 48 },
   ];
 
-  const shadowZones = [
-    { x: 60, y: 60, w: 110, h: 130 },
-    { x: 240, y: 320, w: 140, h: 120 },
-    { x: 480, y: 70, w: 130, h: 110 },
-    { x: 730, y: 210, w: 150, h: 130 },
-  ];
-
-  const exitZone = { x: 860, y: 440, r: 22 };
-
-  // --- Guards (Patrol & Vision Cone) ---
-  const guards = [
+  const levels = [
     {
-      x: 280,
-      y: 160,
-      radius: 12,
-      speed: 85,
-      angle: 0,
-      visionRange: 185,
-      visionHalfAngle: Math.PI / 5,
-      waypoints: [
-        { x: 280, y: 160 },
-        { x: 560, y: 160 },
+      name: "First Shadow",
+      spawn: { x: 85, y: 450 },
+      exit: { x: 860, y: 100, r: 22 },
+      walls: [
+        { x: 260, y: 180, w: 36, h: 220 },
+        { x: 520, y: 120, w: 36, h: 220 },
       ],
-      targetIndex: 1,
-      alerted: false,
+      shadowZones: [
+        { x: 140, y: 370, w: 100, h: 110 },
+        { x: 350, y: 210, w: 130, h: 120 },
+        { x: 650, y: 110, w: 120, h: 110 },
+      ],
+      guards: [
+        {
+          x: 420,
+          y: 120,
+          radius: 12,
+          speed: 55,
+          angle: Math.PI / 2,
+          visionRange: 175,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 420, y: 120 },
+            { x: 420, y: 400 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
     },
     {
-      x: 740,
-      y: 130,
-      radius: 12,
-      speed: 75,
-      angle: Math.PI / 2,
-      visionRange: 175,
-      visionHalfAngle: Math.PI / 5,
-      waypoints: [
-        { x: 740, y: 130 },
-        { x: 740, y: 340 },
+      name: "Guard Patrol",
+      spawn: { x: 80, y: 270 },
+      exit: { x: 870, y: 270, r: 22 },
+      walls: [
+        { x: 220, y: 100, w: 34, h: 150 },
+        { x: 220, y: 310, w: 34, h: 150 },
+        { x: 480, y: 180, w: 34, h: 180 },
+        { x: 700, y: 90, w: 34, h: 140 },
+        { x: 700, y: 310, w: 34, h: 140 },
       ],
-      targetIndex: 1,
-      alerted: false,
+      shadowZones: [
+        { x: 110, y: 110, w: 90, h: 100 },
+        { x: 310, y: 360, w: 120, h: 100 },
+        { x: 560, y: 100, w: 110, h: 100 },
+        { x: 760, y: 360, w: 110, h: 100 },
+      ],
+      guards: [
+        {
+          x: 350,
+          y: 120,
+          radius: 12,
+          speed: 90,
+          angle: Math.PI / 2,
+          visionRange: 185,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 350, y: 110 },
+            { x: 350, y: 420 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 610,
+          y: 410,
+          radius: 12,
+          speed: 95,
+          angle: -Math.PI / 2,
+          visionRange: 185,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 610, y: 420 },
+            { x: 610, y: 120 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Dark Corridor",
+      spawn: { x: 75, y: 460 },
+      exit: { x: 875, y: 80, r: 22 },
+      walls: [
+        { x: 180, y: 120, w: 34, h: 320 },
+        { x: 340, y: 20, w: 34, h: 340 },
+        { x: 510, y: 180, w: 34, h: 340 },
+        { x: 690, y: 20, w: 34, h: 340 },
+        { x: 780, y: 380, w: 120, h: 32 },
+      ],
+      shadowZones: [
+        { x: 70, y: 220, w: 90, h: 100 },
+        { x: 230, y: 380, w: 90, h: 100 },
+        { x: 230, y: 80, w: 90, h: 100 },
+        { x: 400, y: 240, w: 90, h: 110 },
+        { x: 570, y: 380, w: 95, h: 100 },
+        { x: 570, y: 90, w: 95, h: 100 },
+        { x: 760, y: 220, w: 110, h: 100 },
+      ],
+      guards: [
+        {
+          x: 270,
+          y: 110,
+          radius: 12,
+          speed: 105,
+          angle: Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 270, y: 90 },
+            { x: 270, y: 450 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 440,
+          y: 440,
+          radius: 12,
+          speed: 110,
+          angle: -Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 440, y: 440 },
+            { x: 440, y: 90 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 615,
+          y: 100,
+          radius: 12,
+          speed: 115,
+          angle: Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 615, y: 100 },
+            { x: 615, y: 450 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
     },
   ];
+
+  let currentLevelIndex = 0;
+  let walls = [];
+  let shadowZones = [];
+  let exitZone = { x: 860, y: 440, r: 22 };
+  let guards = [];
 
   // --- Player State ---
   const player = {
@@ -108,41 +215,73 @@
   let elapsedSeconds = 0;
   let lastTimestamp = 0;
   let gameOver = false;
+  let levelComplete = false;
 
-  function resetGame() {
-    player.x = 90;
-    player.y = 450;
+  function loadLevel(index) {
+    currentLevelIndex = index;
+    const level = levels[currentLevelIndex];
+    walls = [...outerWalls, ...level.walls];
+    shadowZones = level.shadowZones;
+    exitZone = { ...level.exit };
+    guards = level.guards.map((g) => ({
+      ...g,
+      waypoints: g.waypoints.map((wp) => ({ ...wp })),
+      animTime: 0,
+      alerted: false,
+    }));
+
+    player.x = level.spawn.x;
+    player.y = level.spawn.y;
     player.vx = 0;
     player.vy = 0;
     player.angle = 0;
     player.state = "idle";
     player.inShadow = false;
 
-    guards[0].x = 280;
-    guards[0].y = 160;
-    guards[0].targetIndex = 1;
-    guards[0].angle = 0;
-    guards[0].alerted = false;
-
-    guards[1].x = 740;
-    guards[1].y = 130;
-    guards[1].targetIndex = 1;
-    guards[1].angle = Math.PI / 2;
-    guards[1].alerted = false;
-
     elapsedSeconds = 0;
     gameOver = false;
+    levelComplete = false;
     gameOverOverlay.classList.add("hidden");
+
+    const levelNum = String(currentLevelIndex + 1).padStart(2, "0");
+    hudElements.level.textContent = `${levelNum} / 20`;
+  }
+
+  function resetGame() {
+    loadLevel(currentLevelIndex);
   }
 
   function triggerGameOver(title, subtitle) {
     gameOver = true;
+    levelComplete = false;
     gameOverTitle.textContent = title;
+    gameOverTitle.style.color = "#f87171";
     gameOverSubtitle.textContent = subtitle;
+    restartBtn.textContent = "Restart Mission";
     gameOverOverlay.classList.remove("hidden");
   }
 
-  restartBtn.addEventListener("click", resetGame);
+  function triggerLevelComplete() {
+    gameOver = true;
+    levelComplete = true;
+    const isLastAvailable = currentLevelIndex >= levels.length - 1;
+    gameOverTitle.textContent = isLastAvailable ? "ALL 3 LEVELS COMPLETE!" : "LEVEL COMPLETE!";
+    gameOverTitle.style.color = "#34d399";
+    gameOverSubtitle.textContent = isLastAvailable
+      ? `Cleared ${levels[currentLevelIndex].name}. Ready to replay from Level 1.`
+      : `Cleared ${levels[currentLevelIndex].name}. Proceed to Level ${currentLevelIndex + 2}.`;
+    restartBtn.textContent = isLastAvailable ? "Play Again" : "Next Level";
+    gameOverOverlay.classList.remove("hidden");
+  }
+
+  restartBtn.addEventListener("click", () => {
+    if (levelComplete) {
+      const nextIndex = currentLevelIndex >= levels.length - 1 ? 0 : currentLevelIndex + 1;
+      loadLevel(nextIndex);
+    } else {
+      resetGame();
+    }
+  });
 
   window.addEventListener("keydown", (event) => {
     if (gameOver && event.key.toLowerCase() === "r") {
@@ -301,6 +440,11 @@
       triggerGameOver("CAUGHT!", "You collided with a security guard.");
     } else if (isDetected) {
       triggerGameOver("DETECTED!", "You were spotted in a guard's flashlight beam.");
+    } else if (
+      Math.hypot(player.x - exitZone.x, player.y - exitZone.y) <
+      player.radius + exitZone.r * 0.85
+    ) {
+      triggerLevelComplete();
     }
 
     updateHud(isDetected || touchedGuard);
@@ -563,5 +707,6 @@
     requestAnimationFrame(gameLoop);
   }
 
+  loadLevel(0);
   requestAnimationFrame(gameLoop);
 })();
