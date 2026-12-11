@@ -1369,6 +1369,7 @@
   let isBlackout = false;
   let powerFailurePeriod = 0;
   let lightsOn = true;
+  let powerLightAlpha = 0;
   let useEnergy = false;
   let exitZone = { x: 860, y: 440, r: 22 };
   let guards = [];
@@ -1935,8 +1936,11 @@
     if (powerFailurePeriod > 0) {
       const cycle = elapsedSeconds % powerFailurePeriod;
       lightsOn = cycle < powerFailurePeriod * 0.45;
+      const targetAlpha = lightsOn ? 0.06 : 0;
+      powerLightAlpha += (targetAlpha - powerLightAlpha) * Math.min(1, 6 * dt);
     } else {
       lightsOn = true;
+      powerLightAlpha = 0;
     }
 
     for (const zone of shadowZones) {
@@ -2080,14 +2084,20 @@
     for (const zone of shadowZones) {
       ctx.save();
       if (zone.active) {
-        // Deep shadow fill
-        ctx.fillStyle = "rgba(4, 12, 28, 0.78)";
+        // Deep atmospheric shadow pool
+        const cx = zone.x + zone.w / 2;
+        const cy = zone.y + zone.h / 2;
+        const r = Math.max(zone.w, zone.h) * 0.7;
+        const poolGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
+        poolGrad.addColorStop(0, "rgba(2, 8, 20, 0.9)");
+        poolGrad.addColorStop(1, "rgba(4, 14, 34, 0.72)");
+        ctx.fillStyle = poolGrad;
         ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
 
         // Glowing blue inner aura
-        ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
-        ctx.shadowBlur = 16 * glowPulse;
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * glowPulse})`;
+        ctx.shadowColor = "rgba(56, 189, 248, 0.8)";
+        ctx.shadowBlur = 18 * glowPulse;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.48 * glowPulse})`;
         ctx.lineWidth = 2;
         ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
 
@@ -2246,13 +2256,17 @@
       : 1 + Math.sin(player.animTime) * 0.025;
     const strideOffset = isWalking ? Math.sin(player.animTime) * 1.6 : 0;
 
-    // Subtle stealth aura
-    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, player.radius * 2.5);
-    aura.addColorStop(0, player.inShadow ? "rgba(56, 189, 248, 0.22)" : "rgba(56, 189, 248, 0.35)");
-    aura.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctx.fillStyle = aura;
+    // Soft environmental player light
+    const outerLight = ctx.createRadialGradient(0, 0, 6, 0, 0, player.radius * 4.2);
+    outerLight.addColorStop(
+      0,
+      player.inShadow ? "rgba(56, 189, 248, 0.14)" : "rgba(56, 189, 248, 0.26)"
+    );
+    outerLight.addColorStop(0.5, "rgba(56, 189, 248, 0.06)");
+    outerLight.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = outerLight;
     ctx.beginPath();
-    ctx.arc(0, 0, player.radius * 2.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, player.radius * 4.2, 0, Math.PI * 2);
     ctx.fill();
 
     // Facing indicator & animated body
@@ -2447,8 +2461,8 @@
 
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (powerFailurePeriod > 0 && lightsOn) {
-      ctx.fillStyle = "rgba(253, 224, 71, 0.04)";
+    if (powerLightAlpha > 0.002) {
+      ctx.fillStyle = `rgba(253, 224, 71, ${powerLightAlpha})`;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     drawGrid();
