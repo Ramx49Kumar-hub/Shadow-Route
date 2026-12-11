@@ -7,6 +7,7 @@
   const hudElements = {
     level: document.getElementById("hud-level"),
     stealth: document.getElementById("hud-stealth"),
+    energy: document.getElementById("hud-energy"),
     time: document.getElementById("hud-time"),
   };
 
@@ -188,11 +189,157 @@
         },
       ],
     },
+    {
+      name: "Moving Lights",
+      spawn: { x: 80, y: 450 },
+      exit: { x: 870, y: 95, r: 22 },
+      walls: [
+        { x: 240, y: 120, w: 36, h: 190 },
+        { x: 480, y: 220, w: 36, h: 200 },
+        { x: 700, y: 100, w: 36, h: 180 },
+      ],
+      shadowZones: [
+        { x: 110, y: 340, w: 100, h: 110 },
+        { x: 320, y: 140, w: 110, h: 110 },
+        { x: 560, y: 340, w: 110, h: 110 },
+        { x: 760, y: 180, w: 110, h: 110 },
+      ],
+      spotlights: [
+        { x: 300, y: 310, angle: 0, angularSpeed: 1.15, range: 210, halfAngle: Math.PI / 7 },
+        { x: 540, y: 140, angle: Math.PI, angularSpeed: -1.35, range: 220, halfAngle: Math.PI / 7 },
+        { x: 760, y: 390, angle: -Math.PI / 2, angularSpeed: 1.25, range: 200, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 420,
+          y: 420,
+          radius: 12,
+          speed: 85,
+          angle: 0,
+          visionRange: 170,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 350, y: 420 },
+            { x: 620, y: 420 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Silent Steps",
+      useEnergy: true,
+      spawn: { x: 80, y: 270 },
+      exit: { x: 875, y: 270, r: 22 },
+      walls: [
+        { x: 210, y: 80, w: 34, h: 170 },
+        { x: 210, y: 310, w: 34, h: 150 },
+        { x: 460, y: 140, w: 34, h: 260 },
+        { x: 710, y: 70, w: 34, h: 160 },
+        { x: 710, y: 310, w: 34, h: 160 },
+      ],
+      shadowZones: [
+        { x: 100, y: 90, w: 90, h: 100 },
+        { x: 300, y: 220, w: 110, h: 110 },
+        { x: 540, y: 90, w: 110, h: 100 },
+        { x: 540, y: 350, w: 110, h: 100 },
+        { x: 770, y: 100, w: 100, h: 100 },
+      ],
+      guards: [
+        {
+          x: 340,
+          y: 110,
+          radius: 12,
+          speed: 95,
+          angle: Math.PI / 2,
+          visionRange: 185,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 340, y: 100 },
+            { x: 340, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 610,
+          y: 430,
+          radius: 12,
+          speed: 100,
+          angle: -Math.PI / 2,
+          visionRange: 185,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 610, y: 430 },
+            { x: 610, y: 100 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Double Trouble",
+      spawn: { x: 80, y: 455 },
+      exit: { x: 870, y: 85, r: 22 },
+      walls: [
+        { x: 200, y: 140, w: 34, h: 240 },
+        { x: 380, y: 80, w: 180, h: 32 },
+        { x: 380, y: 380, w: 180, h: 32 },
+        { x: 680, y: 140, w: 34, h: 260 },
+      ],
+      shadowZones: [
+        { x: 80, y: 190, w: 95, h: 110 },
+        { x: 280, y: 410, w: 100, h: 90 },
+        { x: 420, y: 210, w: 110, h: 110 },
+        { x: 580, y: 90, w: 90, h: 100 },
+        { x: 760, y: 320, w: 110, h: 110 },
+      ],
+      guards: [
+        {
+          x: 280,
+          y: 140,
+          radius: 12,
+          speed: 105,
+          angle: 0,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 280, y: 140 },
+            { x: 610, y: 140 },
+            { x: 610, y: 330 },
+            { x: 280, y: 330 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 780,
+          y: 130,
+          radius: 12,
+          speed: 115,
+          angle: Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 780, y: 130 },
+            { x: 780, y: 440 },
+            { x: 540, y: 440 },
+            { x: 780, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
   let walls = [];
   let shadowZones = [];
+  let spotlights = [];
+  let useEnergy = false;
   let exitZone = { x: 860, y: 440, r: 22 };
   let guards = [];
 
@@ -210,6 +357,7 @@
     inShadow: false,
     state: "idle", // "idle" | "walking"
     animTime: 0,
+    energy: 100,
   };
 
   let elapsedSeconds = 0;
@@ -222,6 +370,8 @@
     const level = levels[currentLevelIndex];
     walls = [...outerWalls, ...level.walls];
     shadowZones = level.shadowZones;
+    spotlights = (level.spotlights || []).map((s) => ({ ...s, alerted: false }));
+    useEnergy = Boolean(level.useEnergy);
     exitZone = { ...level.exit };
     guards = level.guards.map((g) => ({
       ...g,
@@ -237,6 +387,7 @@
     player.angle = 0;
     player.state = "idle";
     player.inShadow = false;
+    player.energy = 100;
 
     elapsedSeconds = 0;
     gameOver = false;
@@ -265,7 +416,9 @@
     gameOver = true;
     levelComplete = true;
     const isLastAvailable = currentLevelIndex >= levels.length - 1;
-    gameOverTitle.textContent = isLastAvailable ? "ALL 3 LEVELS COMPLETE!" : "LEVEL COMPLETE!";
+    gameOverTitle.textContent = isLastAvailable
+      ? `ALL ${levels.length} LEVELS COMPLETE!`
+      : "LEVEL COMPLETE!";
     gameOverTitle.style.color = "#34d399";
     gameOverSubtitle.textContent = isLastAvailable
       ? `Cleared ${levels[currentLevelIndex].name}. Ready to replay from Level 1.`
@@ -390,7 +543,8 @@
     }
 
     const isSneaking = keys.has("shift");
-    const speed = isSneaking ? player.sneakSpeed : player.baseSpeed;
+    const hasEnergy = !useEnergy || player.energy > 0;
+    const speed = !hasEnergy ? 0 : isSneaking ? player.sneakSpeed : player.baseSpeed;
     const targetVx = moveX * speed;
     const targetVy = moveY * speed;
     const blend = Math.min(1, player.accel * dt);
@@ -405,6 +559,17 @@
 
     player.state = Math.hypot(player.vx, player.vy) > 8 ? "walking" : "idle";
     player.animTime += dt * (player.state === "walking" ? (isSneaking ? 6 : 10) : 2.5);
+
+    if (useEnergy) {
+      if (player.inShadow) {
+        player.energy = Math.min(100, player.energy + 38 * dt);
+      } else if (player.state === "walking") {
+        const drainRate = isSneaking ? 14 : 26;
+        player.energy = Math.max(0, player.energy - drainRate * dt);
+      } else {
+        player.energy = Math.min(100, player.energy + 12 * dt);
+      }
+    }
 
     // Move X and resolve wall & boundary collisions
     const nextX = Math.max(
@@ -429,7 +594,27 @@
     }
 
     player.inShadow = shadowZones.some((zone) => isPointInRect(player.x, player.y, zone));
-    const isDetected = updateGuards(dt);
+    const isDetectedByGuard = updateGuards(dt);
+    let isDetectedBySpotlight = false;
+    for (const spot of spotlights) {
+      spot.angle += spot.angularSpeed * dt;
+      const dx = player.x - spot.x;
+      const dy = player.y - spot.y;
+      const dist = Math.hypot(dx, dy);
+      let seen = false;
+      if (!player.inShadow && dist <= spot.range) {
+        let diff = Math.atan2(dy, dx) - spot.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) <= spot.halfAngle) {
+          seen = !walls.some((wall) => segmentIntersectsRect(spot.x, spot.y, player.x, player.y, wall));
+        }
+      }
+      spot.alerted = seen;
+      if (seen) isDetectedBySpotlight = true;
+    }
+
+    const isDetected = isDetectedByGuard || isDetectedBySpotlight;
     const touchedGuard = guards.some((guard) => {
       const hit = Math.hypot(player.x - guard.x, player.y - guard.y) < player.radius + guard.radius;
       if (hit) guard.alerted = true;
@@ -438,7 +623,9 @@
 
     if (touchedGuard) {
       triggerGameOver("CAUGHT!", "You collided with a security guard.");
-    } else if (isDetected) {
+    } else if (isDetectedBySpotlight) {
+      triggerGameOver("DETECTED!", "You were caught in a rotating spotlight.");
+    } else if (isDetectedByGuard) {
       triggerGameOver("DETECTED!", "You were spotted in a guard's flashlight beam.");
     } else if (
       Math.hypot(player.x - exitZone.x, player.y - exitZone.y) <
@@ -454,6 +641,7 @@
     const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
     const secs = String(Math.floor(elapsedSeconds % 60)).padStart(2, "0");
     hudElements.time.textContent = `${mins}:${secs}`;
+    hudElements.energy.textContent = useEnergy ? `${Math.round(player.energy)}%` : "FULL";
 
     if (player.inShadow) {
       hudElements.stealth.textContent = "SAFE";
@@ -686,11 +874,48 @@
     ctx.restore();
   }
 
+  function drawSpotlights() {
+    for (const spot of spotlights) {
+      ctx.save();
+      const rays = 28;
+      const startAngle = spot.angle - spot.halfAngle;
+      const endAngle = spot.angle + spot.halfAngle;
+
+      const grad = ctx.createRadialGradient(spot.x, spot.y, 4, spot.x, spot.y, spot.range);
+      if (spot.alerted) {
+        grad.addColorStop(0, "rgba(248, 113, 113, 0.5)");
+        grad.addColorStop(1, "rgba(239, 68, 68, 0.02)");
+      } else {
+        grad.addColorStop(0, "rgba(253, 224, 71, 0.36)");
+        grad.addColorStop(1, "rgba(250, 204, 21, 0.02)");
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(spot.x, spot.y);
+      for (let i = 0; i <= rays; i++) {
+        const a = startAngle + ((endAngle - startAngle) * i) / rays;
+        const hit = castVisionRay(spot.x, spot.y, a, spot.range);
+        ctx.lineTo(hit.x, hit.y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Spotlight emitter node
+      ctx.beginPath();
+      ctx.arc(spot.x, spot.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = spot.alerted ? "#ef4444" : "#fde047";
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawGrid();
     drawShadowZones();
     drawExitZone();
+    drawSpotlights();
     drawGuards();
     drawWalls();
     drawPlayer();
