@@ -34,6 +34,7 @@
   const btnLevelsBack = document.getElementById("btn-levels-back");
   const btnSettingsMusic = document.getElementById("btn-settings-music");
   const btnSettingsSfx = document.getElementById("btn-settings-sfx");
+  const btnSettingsMotion = document.getElementById("btn-settings-motion");
   const musicVolumeSlider = document.getElementById("music-volume");
   const sfxVolumeSlider = document.getElementById("sfx-volume");
   const btnResetProgress = document.getElementById("btn-reset-progress");
@@ -79,10 +80,17 @@
     );
   }
 
+  let reducedMotion =
+    localStorage.getItem("shadowRouteReducedMotion") === "true" ||
+    (localStorage.getItem("shadowRouteReducedMotion") === null &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
   function syncAudioUI() {
     muteBtn.textContent = isMuted ? "🔇" : "🔊";
     btnSettingsMusic.textContent = musicEnabled ? "ON" : "OFF";
     btnSettingsSfx.textContent = sfxEnabled ? "ON" : "OFF";
+    btnSettingsMotion.textContent = reducedMotion ? "ON" : "OFF";
     musicVolumeSlider.value = String(Math.round(musicVolume * 100));
     sfxVolumeSlider.value = String(Math.round(sfxVolume * 100));
   }
@@ -1547,7 +1555,7 @@
     elapsedSeconds = 0;
     gameOver = false;
     levelComplete = false;
-    transitionAlpha = 1;
+    transitionAlpha = reducedMotion ? 0 : 1;
     particles = [];
     gameOverOverlay.classList.add("hidden");
 
@@ -1575,6 +1583,7 @@
 
   function spawnCompletionParticles(x, y) {
     particles = [];
+    if (reducedMotion) return;
     for (let i = 0; i < 22; i++) {
       const angle = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
       const speed = 60 + Math.random() * 110;
@@ -1708,6 +1717,13 @@
     ensureAudio();
     sfxEnabled = !sfxEnabled;
     saveAudioPrefs();
+    syncAudioUI();
+    playUiClickSfx();
+  });
+
+  btnSettingsMotion.addEventListener("click", () => {
+    reducedMotion = !reducedMotion;
+    localStorage.setItem("shadowRouteReducedMotion", String(reducedMotion));
     syncAudioUI();
     playUiClickSfx();
   });
@@ -2263,7 +2279,7 @@
       ctx.fill();
 
       // Animated guard body
-      const stride = Math.sin(guard.animTime || 0) * 1.4;
+      const stride = reducedMotion ? 0 : Math.sin(guard.animTime || 0) * 1.4;
       ctx.translate(guard.x, guard.y);
       ctx.save();
       ctx.rotate(beamAngle);
@@ -2343,10 +2359,12 @@
 
     // Subtle idle breathing or walking stride animation
     const isWalking = player.state === "walking";
-    const pulseScale = isWalking
+    const pulseScale = reducedMotion
+      ? 1
+      : isWalking
       ? 1 + Math.sin(player.animTime) * 0.04
       : 1 + Math.sin(player.animTime) * 0.025;
-    const strideOffset = isWalking ? Math.sin(player.animTime) * 1.6 : 0;
+    const strideOffset = reducedMotion || !isWalking ? 0 : Math.sin(player.animTime) * 1.6;
 
     // Soft environmental player light
     const outerLight = ctx.createRadialGradient(0, 0, 6, 0, 0, player.radius * 4.2);

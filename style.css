@@ -9,7 +9,7 @@
   --bg-panel: #0e131b;
   --border-subtle: rgba(120, 160, 210, 0.16);
   --text-primary: #e6edf7;
-  --text-muted: #7f8ea3;
+  --text-muted: #9fb0c7;
   --accent-cyan: #38bdf8;
   --accent-emerald: #34d399;
 }
@@ -17,6 +17,12 @@
 html,
 body {
   overflow-x: hidden;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
 }
 
 body {
