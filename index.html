@@ -32,11 +32,75 @@
           <span class="hud-value" id="hud-time">00:00</span>
         </div>
         <button id="mute-btn" class="mute-btn" type="button" title="Toggle Audio">🔊</button>
+        <button id="pause-btn" class="mute-btn" type="button" title="Pause (Esc / P)">⏸</button>
       </div>
     </header>
 
     <main class="canvas-wrapper">
       <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <div id="main-menu-overlay" class="menu-overlay">
+        <div class="menu-card">
+          <div class="menu-badge">STEALTH INFILTRATION</div>
+          <h2 class="menu-title">SHADOW ROUTE</h2>
+          <p class="menu-subtitle">Stay in the shadows. Evade detection. Reach the exit.</p>
+          <div class="menu-actions">
+            <button id="btn-play" class="btn-primary" type="button">Play Game</button>
+            <button id="btn-levels" class="btn-secondary" type="button">Level Selection</button>
+            <button id="btn-settings" class="btn-secondary" type="button">Settings</button>
+            <button id="btn-howto" class="btn-secondary" type="button">How to Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Selection Overlay -->
+      <div id="level-select-overlay" class="menu-overlay hidden">
+        <div class="menu-card menu-card-wide">
+          <h2 class="menu-heading">SELECT LEVEL</h2>
+          <div id="level-grid" class="level-grid"></div>
+          <button id="btn-levels-back" class="btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Settings Overlay -->
+      <div id="settings-overlay" class="menu-overlay hidden">
+        <div class="menu-card">
+          <h2 class="menu-heading">SETTINGS</h2>
+          <div class="settings-row">
+            <span>Audio &amp; Music</span>
+            <button id="btn-settings-audio" class="btn-secondary" type="button">Enabled</button>
+          </div>
+          <button id="btn-settings-back" class="btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- How to Play Overlay -->
+      <div id="howto-overlay" class="menu-overlay hidden">
+        <div class="menu-card">
+          <h2 class="menu-heading">HOW TO PLAY</h2>
+          <ul class="howto-list">
+            <li><strong>Move:</strong> Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd>. Hold <kbd>Shift</kbd> to sneak.</li>
+            <li><strong>Shadows:</strong> Glowing blue zones hide you from guards, cameras, and spotlights.</li>
+            <li><strong>Guards:</strong> Avoid their flashlight beams. If spotted, slip into shadows before full detection.</li>
+            <li><strong>Exit:</strong> Reach the pulsing green <strong>EXIT</strong> to unlock the next level.</li>
+          </ul>
+          <button id="btn-howto-back" class="btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="menu-overlay hidden">
+        <div class="menu-card">
+          <h2 class="menu-heading">PAUSED</h2>
+          <div class="menu-actions">
+            <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn-secondary" type="button">Restart Level</button>
+            <button id="btn-pause-menu" class="btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
       <div id="game-over-overlay" class="game-over-overlay hidden">
         <div class="game-over-card">
           <h2 id="game-over-title">CAUGHT!</h2>

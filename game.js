@@ -16,6 +16,26 @@
   const gameOverSubtitle = document.getElementById("game-over-subtitle");
   const restartBtn = document.getElementById("restart-btn");
   const muteBtn = document.getElementById("mute-btn");
+  const pauseBtn = document.getElementById("pause-btn");
+
+  const mainMenuOverlay = document.getElementById("main-menu-overlay");
+  const levelSelectOverlay = document.getElementById("level-select-overlay");
+  const settingsOverlay = document.getElementById("settings-overlay");
+  const howtoOverlay = document.getElementById("howto-overlay");
+  const pauseOverlay = document.getElementById("pause-overlay");
+  const levelGrid = document.getElementById("level-grid");
+
+  const btnPlay = document.getElementById("btn-play");
+  const btnLevels = document.getElementById("btn-levels");
+  const btnSettings = document.getElementById("btn-settings");
+  const btnHowto = document.getElementById("btn-howto");
+  const btnLevelsBack = document.getElementById("btn-levels-back");
+  const btnSettingsAudio = document.getElementById("btn-settings-audio");
+  const btnSettingsBack = document.getElementById("btn-settings-back");
+  const btnHowtoBack = document.getElementById("btn-howto-back");
+  const btnResume = document.getElementById("btn-resume");
+  const btnPauseRestart = document.getElementById("btn-pause-restart");
+  const btnPauseMenu = document.getElementById("btn-pause-menu");
 
   // --- Lightweight Web Audio Engine ---
   let audioCtx = null;
@@ -1371,6 +1391,9 @@
   let lastTimestamp = 0;
   let gameOver = false;
   let levelComplete = false;
+  let isPaused = true;
+  let inMenu = true;
+  let highestUnlocked = Math.max(1, Number(localStorage.getItem("shadowRouteUnlocked") || 1));
   let transitionAlpha = 0;
   let particles = [];
 
@@ -1460,6 +1483,10 @@
   function triggerLevelComplete() {
     gameOver = true;
     levelComplete = true;
+    if (currentLevelIndex + 2 > highestUnlocked && currentLevelIndex + 2 <= levels.length) {
+      highestUnlocked = currentLevelIndex + 2;
+      localStorage.setItem("shadowRouteUnlocked", String(highestUnlocked));
+    }
     playLevelCompleteSfx();
     spawnCompletionParticles(exitZone.x, exitZone.y);
     const isLastAvailable = currentLevelIndex >= levels.length - 1;
@@ -1485,7 +1512,118 @@
     }
   });
 
+  function hideAllMenus() {
+    mainMenuOverlay.classList.add("hidden");
+    levelSelectOverlay.classList.add("hidden");
+    settingsOverlay.classList.add("hidden");
+    howtoOverlay.classList.add("hidden");
+    pauseOverlay.classList.add("hidden");
+  }
+
+  function renderLevelGrid() {
+    levelGrid.innerHTML = "";
+    for (let i = 0; i < levels.length; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "level-tile";
+      const unlocked = i + 1 <= highestUnlocked;
+      btn.disabled = !unlocked;
+      btn.textContent = unlocked ? `Lv ${i + 1}` : `🔒 ${i + 1}`;
+      btn.title = levels[i].name;
+      if (unlocked) {
+        btn.addEventListener("click", () => {
+          ensureAudio();
+          hideAllMenus();
+          inMenu = false;
+          isPaused = false;
+          loadLevel(i);
+        });
+      }
+      levelGrid.appendChild(btn);
+    }
+  }
+
+  function togglePause() {
+    if (inMenu || gameOver) return;
+    isPaused = !isPaused;
+    pauseOverlay.classList.toggle("hidden", !isPaused);
+  }
+
+  btnPlay.addEventListener("click", () => {
+    ensureAudio();
+    hideAllMenus();
+    inMenu = false;
+    isPaused = false;
+    loadLevel(Math.min(highestUnlocked - 1, levels.length - 1));
+  });
+
+  btnLevels.addEventListener("click", () => {
+    ensureAudio();
+    renderLevelGrid();
+    hideAllMenus();
+    levelSelectOverlay.classList.remove("hidden");
+  });
+
+  btnSettings.addEventListener("click", () => {
+    ensureAudio();
+    btnSettingsAudio.textContent = isMuted ? "Muted" : "Enabled";
+    hideAllMenus();
+    settingsOverlay.classList.remove("hidden");
+  });
+
+  btnHowto.addEventListener("click", () => {
+    ensureAudio();
+    hideAllMenus();
+    howtoOverlay.classList.remove("hidden");
+  });
+
+  btnLevelsBack.addEventListener("click", () => {
+    hideAllMenus();
+    mainMenuOverlay.classList.remove("hidden");
+  });
+
+  btnSettingsAudio.addEventListener("click", () => {
+    ensureAudio();
+    isMuted = !isMuted;
+    muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    btnSettingsAudio.textContent = isMuted ? "Muted" : "Enabled";
+  });
+
+  btnSettingsBack.addEventListener("click", () => {
+    hideAllMenus();
+    mainMenuOverlay.classList.remove("hidden");
+  });
+
+  btnHowtoBack.addEventListener("click", () => {
+    hideAllMenus();
+    mainMenuOverlay.classList.remove("hidden");
+  });
+
+  pauseBtn.addEventListener("click", togglePause);
+
+  btnResume.addEventListener("click", () => {
+    isPaused = false;
+    pauseOverlay.classList.add("hidden");
+  });
+
+  btnPauseRestart.addEventListener("click", () => {
+    isPaused = false;
+    pauseOverlay.classList.add("hidden");
+    resetGame();
+  });
+
+  btnPauseMenu.addEventListener("click", () => {
+    isPaused = true;
+    inMenu = true;
+    hideAllMenus();
+    gameOverOverlay.classList.add("hidden");
+    mainMenuOverlay.classList.remove("hidden");
+  });
+
   window.addEventListener("keydown", (event) => {
+    if ((event.key === "Escape" || event.key.toLowerCase() === "p") && !inMenu && !gameOver) {
+      togglePause();
+    }
     if (gameOver && event.key.toLowerCase() === "r") {
       resetGame();
     }
@@ -1627,7 +1765,7 @@
       if (p.life <= 0) particles.splice(i, 1);
     }
 
-    if (gameOver) return;
+    if (gameOver || isPaused || inMenu) return;
     elapsedSeconds += dt;
 
     let moveX = 0;
