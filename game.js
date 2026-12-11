@@ -15,11 +15,85 @@
   const gameOverTitle = document.getElementById("game-over-title");
   const gameOverSubtitle = document.getElementById("game-over-subtitle");
   const restartBtn = document.getElementById("restart-btn");
+  const muteBtn = document.getElementById("mute-btn");
+
+  // --- Lightweight Web Audio Engine ---
+  let audioCtx = null;
+  let isMuted = false;
+  let bgmInterval = null;
+  let stepSoundTimer = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    if (audioCtx && !bgmInterval) {
+      startBackgroundMusic();
+    }
+  }
+
+  function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+    if (isMuted || !audioCtx) return;
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  function startBackgroundMusic() {
+    const notes = [110, 110, 130.81, 98];
+    let step = 0;
+    bgmInterval = setInterval(() => {
+      if (isMuted || !audioCtx || gameOver) return;
+      playTone(notes[step % notes.length], 0.45, "triangle", 0.035);
+      step++;
+    }, 650);
+  }
+
+  function playStepSfx(isSneaking) {
+    playTone(isSneaking ? 140 : 190, 0.05, "sine", isSneaking ? 0.02 : 0.035);
+  }
+
+  function playDetectSfx() {
+    playTone(540, 0.12, "sawtooth", 0.07);
+  }
+
+  function playLevelCompleteSfx() {
+    playTone(523.25, 0.14, "sine", 0.08, 0);
+    playTone(659.25, 0.14, "sine", 0.08, 0.09);
+    playTone(783.99, 0.18, "sine", 0.08, 0.18);
+    playTone(1046.5, 0.28, "sine", 0.09, 0.27);
+  }
+
+  function playGameOverSfx() {
+    playTone(220, 0.18, "sawtooth", 0.08, 0);
+    playTone(164.81, 0.3, "sawtooth", 0.08, 0.15);
+  }
+
+  muteBtn.addEventListener("click", () => {
+    ensureAudio();
+    isMuted = !isMuted;
+    muteBtn.textContent = isMuted ? "🔇" : "🔊";
+  });
 
   // --- Input Manager ---
   const keys = new Set();
 
   window.addEventListener("keydown", (event) => {
+    ensureAudio();
     const key = event.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
       event.preventDefault();
@@ -1357,6 +1431,7 @@
   function triggerGameOver(title, subtitle) {
     gameOver = true;
     levelComplete = false;
+    playGameOverSfx();
     gameOverTitle.textContent = title;
     gameOverTitle.style.color = "#f87171";
     gameOverSubtitle.textContent = subtitle;
@@ -1385,6 +1460,7 @@
   function triggerLevelComplete() {
     gameOver = true;
     levelComplete = true;
+    playLevelCompleteSfx();
     spawnCompletionParticles(exitZone.x, exitZone.y);
     const isLastAvailable = currentLevelIndex >= levels.length - 1;
     const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
@@ -1468,8 +1544,12 @@
       const seesPlayer = canGuardSeePlayer(guard);
 
       if (seesPlayer) {
+        const wasBelowAlert = guard.detectMeter <= 0.35;
         guard.lastSeen = { x: player.x, y: player.y };
         guard.detectMeter = Math.min(1, guard.detectMeter + 1.85 * dt);
+        if (wasBelowAlert && guard.detectMeter > 0.35) {
+          playDetectSfx();
+        }
         guard.aiState = "search";
         guard.searchTimer = 3.5;
         if (guard.detectMeter >= 1) {
@@ -1584,6 +1664,16 @@
 
     player.state = Math.hypot(player.vx, player.vy) > 8 ? "walking" : "idle";
     player.animTime += dt * (player.state === "walking" ? (isSneaking ? 6 : 10) : 2.5);
+
+    if (player.state === "walking") {
+      stepSoundTimer -= dt;
+      if (stepSoundTimer <= 0) {
+        playStepSfx(isSneaking);
+        stepSoundTimer = isSneaking ? 0.42 : 0.28;
+      }
+    } else {
+      stepSoundTimer = 0;
+    }
 
     if (useEnergy) {
       if (player.inShadow) {
