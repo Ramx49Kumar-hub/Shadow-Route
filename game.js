@@ -1322,6 +1322,10 @@
       waypoints: g.waypoints.map((wp) => ({ ...wp })),
       animTime: 0,
       alerted: false,
+      aiState: "patrol", // "patrol" | "search"
+      detectMeter: 0,
+      searchTimer: 0,
+      lastSeen: null,
     }));
 
     player.x = level.spawn.x;
@@ -1436,27 +1440,65 @@
   }
 
   function updateGuards(dt) {
-    let anyAlerted = false;
+    let anyCaught = false;
     for (const guard of guards) {
-      const target = guard.waypoints[guard.targetIndex];
-      const dx = target.x - guard.x;
-      const dy = target.y - guard.y;
-      const dist = Math.hypot(dx, dy);
+      const seesPlayer = canGuardSeePlayer(guard);
 
-      if (dist < 4) {
-        guard.targetIndex = (guard.targetIndex + 1) % guard.waypoints.length;
+      if (seesPlayer) {
+        guard.lastSeen = { x: player.x, y: player.y };
+        guard.detectMeter = Math.min(1, guard.detectMeter + 1.85 * dt);
+        guard.aiState = "search";
+        guard.searchTimer = 3.5;
+        if (guard.detectMeter >= 1) {
+          guard.alerted = true;
+          anyCaught = true;
+        }
       } else {
-        const targetAngle = Math.atan2(dy, dx);
-        guard.angle = lerpAngle(guard.angle, targetAngle, Math.min(1, 8 * dt));
-        guard.x += (dx / dist) * guard.speed * dt;
-        guard.y += (dy / dist) * guard.speed * dt;
+        guard.detectMeter = Math.max(0, guard.detectMeter - 0.65 * dt);
+        guard.alerted = false;
+      }
+
+      if (guard.aiState === "search" && guard.lastSeen) {
+        const dx = guard.lastSeen.x - guard.x;
+        const dy = guard.lastSeen.y - guard.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 8) {
+          const targetAngle = Math.atan2(dy, dx);
+          guard.angle = lerpAngle(guard.angle, targetAngle, Math.min(1, 9 * dt));
+          guard.x += (dx / dist) * (guard.speed * 1.1) * dt;
+          guard.y += (dy / dist) * (guard.speed * 1.1) * dt;
+        } else {
+          // Look around at last known position
+          guard.angle += Math.sin(elapsedSeconds * 3.5) * 1.6 * dt;
+        }
+
+        if (!seesPlayer) {
+          guard.searchTimer -= dt;
+          if (guard.searchTimer <= 0) {
+            guard.aiState = "patrol";
+            guard.lastSeen = null;
+          }
+        }
+      } else {
+        const target = guard.waypoints[guard.targetIndex];
+        const dx = target.x - guard.x;
+        const dy = target.y - guard.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 4) {
+          guard.targetIndex = (guard.targetIndex + 1) % guard.waypoints.length;
+        } else {
+          const targetAngle = Math.atan2(dy, dx);
+          guard.angle = lerpAngle(guard.angle, targetAngle, Math.min(1, 8 * dt));
+          guard.x += (dx / dist) * guard.speed * dt;
+          guard.y += (dy / dist) * guard.speed * dt;
+        }
       }
 
       guard.animTime = (guard.animTime || 0) + dt * 7;
-      guard.alerted = canGuardSeePlayer(guard);
-      if (guard.alerted) anyAlerted = true;
     }
-    return anyAlerted;
+    return anyCaught;
   }
 
   function lerpAngle(current, target, t) {
@@ -1798,12 +1840,17 @@
       ctx.fill();
       ctx.restore();
 
-      // Alert indicator (!)
-      if (guard.alerted) {
+      // Alert / Search indicator (! or ?)
+      if (guard.alerted || guard.detectMeter > 0.35) {
         ctx.fillStyle = "#ef4444";
         ctx.font = "700 16px Segoe UI, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("!", 0, -guard.radius - 8);
+      } else if (guard.aiState === "search") {
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 16px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("?", 0, -guard.radius - 8);
       }
 
       ctx.restore();
