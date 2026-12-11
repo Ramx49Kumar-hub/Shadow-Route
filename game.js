@@ -8,6 +8,8 @@
     level: document.getElementById("hud-level"),
     stealth: document.getElementById("hud-stealth"),
     energy: document.getElementById("hud-energy"),
+    score: document.getElementById("hud-score"),
+    best: document.getElementById("hud-best"),
     time: document.getElementById("hud-time"),
   };
 
@@ -1404,6 +1406,8 @@
         return {
           highestUnlocked: Math.max(1, Math.min(20, Number(parsed.highestUnlocked) || 1)),
           completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+          bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {},
+          bestTimes: parsed.bestTimes && typeof parsed.bestTimes === "object" ? parsed.bestTimes : {},
         };
       }
     } catch {
@@ -1412,20 +1416,34 @@
     return {
       highestUnlocked: Math.max(1, Number(localStorage.getItem("shadowRouteUnlocked") || 1)),
       completedLevels: [],
+      bestScores: {},
+      bestTimes: {},
     };
   }
 
   function saveProgress() {
     localStorage.setItem(
       SAVE_KEY,
-      JSON.stringify({ highestUnlocked, completedLevels })
+      JSON.stringify({ highestUnlocked, completedLevels, bestScores, bestTimes })
     );
     localStorage.setItem("shadowRouteUnlocked", String(highestUnlocked));
+  }
+
+  function getTotalScore() {
+    return Object.values(bestScores).reduce((sum, val) => sum + (Number(val) || 0), 0);
+  }
+
+  function formatTime(seconds) {
+    const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const secs = String(Math.floor(seconds % 60)).padStart(2, "0");
+    return `${mins}:${secs}`;
   }
 
   const saved = loadProgress();
   let highestUnlocked = saved.highestUnlocked;
   let completedLevels = saved.completedLevels;
+  let bestScores = saved.bestScores;
+  let bestTimes = saved.bestTimes;
   let transitionAlpha = 0;
   let particles = [];
 
@@ -1477,6 +1495,9 @@
 
     const levelNum = String(currentLevelIndex + 1).padStart(2, "0");
     hudElements.level.textContent = `${levelNum} / 20`;
+    hudElements.score.textContent = String(getTotalScore());
+    const bestTime = bestTimes[currentLevelIndex + 1];
+    hudElements.best.textContent = bestTime !== undefined ? formatTime(bestTime) : "--:--";
   }
 
   function resetGame() {
@@ -1516,25 +1537,33 @@
     gameOver = true;
     levelComplete = true;
     const completedNum = currentLevelIndex + 1;
+    const score = Math.max(100, Math.round(1000 - elapsedSeconds * 15)) + completedNum * 100;
+
     if (!completedLevels.includes(completedNum)) {
       completedLevels.push(completedNum);
     }
     if (completedNum + 1 > highestUnlocked && completedNum + 1 <= levels.length) {
       highestUnlocked = completedNum + 1;
     }
+    if (!bestScores[completedNum] || score > bestScores[completedNum]) {
+      bestScores[completedNum] = score;
+    }
+    if (bestTimes[completedNum] === undefined || elapsedSeconds < bestTimes[completedNum]) {
+      bestTimes[completedNum] = elapsedSeconds;
+    }
     saveProgress();
+    hudElements.score.textContent = String(getTotalScore());
+    hudElements.best.textContent = formatTime(bestTimes[completedNum]);
+
     playLevelCompleteSfx();
     spawnCompletionParticles(exitZone.x, exitZone.y);
     const isLastAvailable = currentLevelIndex >= levels.length - 1;
-    const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
-    const secs = String(Math.floor(elapsedSeconds % 60)).padStart(2, "0");
-    const score = Math.max(100, Math.round(1000 - elapsedSeconds * 15)) + (currentLevelIndex + 1) * 100;
 
     gameOverTitle.textContent = isLastAvailable
       ? `VICTORY! ALL ${levels.length} LEVELS COMPLETE!`
       : "LEVEL COMPLETE!";
     gameOverTitle.style.color = "#34d399";
-    gameOverSubtitle.textContent = `${levels[currentLevelIndex].name} — Score: ${score} | Time: ${mins}:${secs}`;
+    gameOverSubtitle.textContent = `${levels[currentLevelIndex].name} — Score: ${score} (Best: ${bestScores[completedNum]}) | Time: ${formatTime(elapsedSeconds)} (Best: ${formatTime(bestTimes[completedNum])}) | Total: ${getTotalScore()}`;
     restartBtn.textContent = isLastAvailable ? "Play Again" : "Next Level";
     gameOverOverlay.classList.remove("hidden");
   }
@@ -1630,6 +1659,8 @@
     if (window.confirm("Reset all unlocked and completed level progress?")) {
       highestUnlocked = 1;
       completedLevels = [];
+      bestScores = {};
+      bestTimes = {};
       saveProgress();
       loadLevel(0);
     }
