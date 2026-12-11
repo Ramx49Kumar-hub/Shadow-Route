@@ -333,12 +333,174 @@
         },
       ],
     },
+    {
+      name: "Broken Shadows",
+      spawn: { x: 80, y: 455 },
+      exit: { x: 870, y: 90, r: 22 },
+      walls: [
+        { x: 240, y: 120, w: 34, h: 240 },
+        { x: 480, y: 160, w: 34, h: 260 },
+        { x: 700, y: 90, w: 34, h: 240 },
+      ],
+      shadowZones: [
+        { x: 100, y: 310, w: 100, h: 110, flickerPeriod: 4.5, phase: 0 },
+        { x: 310, y: 140, w: 110, h: 110, flickerPeriod: 4.0, phase: 1.5 },
+        { x: 310, y: 360, w: 110, h: 100, flickerPeriod: 4.0, phase: 3.0 },
+        { x: 550, y: 200, w: 110, h: 110, flickerPeriod: 3.8, phase: 0.8 },
+        { x: 760, y: 220, w: 110, h: 110, flickerPeriod: 4.2, phase: 2.2 },
+      ],
+      guards: [
+        {
+          x: 360,
+          y: 110,
+          radius: 12,
+          speed: 95,
+          angle: Math.PI / 2,
+          visionRange: 190,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 360, y: 100 },
+            { x: 360, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 600,
+          y: 430,
+          radius: 12,
+          speed: 105,
+          angle: -Math.PI / 2,
+          visionRange: 190,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 600, y: 430 },
+            { x: 600, y: 110 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Security Room",
+      spawn: { x: 80, y: 270 },
+      exit: { x: 875, y: 270, r: 22 },
+      walls: [
+        { x: 220, y: 120, w: 34, h: 120 },
+        { x: 220, y: 300, w: 34, h: 120 },
+        { x: 470, y: 80, w: 34, h: 160 },
+        { x: 470, y: 300, w: 34, h: 160 },
+        { x: 710, y: 140, w: 34, h: 260 },
+      ],
+      shadowZones: [
+        { x: 110, y: 110, w: 90, h: 90 },
+        { x: 310, y: 220, w: 105, h: 105 },
+        { x: 560, y: 100, w: 105, h: 100 },
+        { x: 560, y: 340, w: 105, h: 100 },
+      ],
+      cameras: [
+        { x: 254, y: 130, baseAngle: 0.3, sweepAmp: 0.75, speed: 1.4, range: 210, halfAngle: Math.PI / 7 },
+        { x: 504, y: 440, baseAngle: -0.4, sweepAmp: 0.85, speed: 1.6, range: 220, halfAngle: Math.PI / 7 },
+        { x: 744, y: 150, baseAngle: 0.35, sweepAmp: 0.8, speed: 1.5, range: 205, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 360,
+          y: 110,
+          radius: 12,
+          speed: 95,
+          angle: Math.PI / 2,
+          visionRange: 180,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 360, y: 100 },
+            { x: 360, y: 430 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "The Maze",
+      spawn: { x: 70, y: 465 },
+      exit: { x: 880, y: 75, r: 22 },
+      walls: [
+        { x: 160, y: 100, w: 30, h: 340 },
+        { x: 160, y: 100, w: 180, h: 30 },
+        { x: 310, y: 100, w: 30, h: 250 },
+        { x: 310, y: 420, w: 220, h: 30 },
+        { x: 460, y: 180, w: 30, h: 240 },
+        { x: 460, y: 180, w: 180, h: 30 },
+        { x: 610, y: 20, w: 30, h: 160 },
+        { x: 640, y: 310, w: 180, h: 30 },
+        { x: 790, y: 120, w: 30, h: 220 },
+      ],
+      shadowZones: [
+        { x: 70, y: 210, w: 75, h: 90 },
+        { x: 215, y: 350, w: 80, h: 85 },
+        { x: 215, y: 160, w: 80, h: 85 },
+        { x: 365, y: 250, w: 80, h: 90 },
+        { x: 515, y: 350, w: 85, h: 85 },
+        { x: 520, y: 70, w: 80, h: 85 },
+        { x: 685, y: 180, w: 85, h: 95 },
+      ],
+      guards: [
+        {
+          x: 245,
+          y: 140,
+          radius: 12,
+          speed: 105,
+          angle: Math.PI / 2,
+          visionRange: 175,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 245, y: 140 },
+            { x: 245, y: 460 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 390,
+          y: 380,
+          radius: 12,
+          speed: 110,
+          angle: -Math.PI / 2,
+          visionRange: 180,
+          visionHalfAngle: Math.PI / 5,
+          waypoints: [
+            { x: 390, y: 380 },
+            { x: 390, y: 90 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 700,
+          y: 440,
+          radius: 12,
+          speed: 115,
+          angle: -Math.PI / 2,
+          visionRange: 185,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 700, y: 440 },
+            { x: 700, y: 100 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
   let walls = [];
   let shadowZones = [];
   let spotlights = [];
+  let cameras = [];
   let useEnergy = false;
   let exitZone = { x: 860, y: 440, r: 22 };
   let guards = [];
@@ -369,8 +531,9 @@
     currentLevelIndex = index;
     const level = levels[currentLevelIndex];
     walls = [...outerWalls, ...level.walls];
-    shadowZones = level.shadowZones;
+    shadowZones = level.shadowZones.map((z) => ({ ...z, active: true }));
     spotlights = (level.spotlights || []).map((s) => ({ ...s, alerted: false }));
+    cameras = (level.cameras || []).map((c) => ({ ...c, angle: c.baseAngle, alerted: false }));
     useEnergy = Boolean(level.useEnergy);
     exitZone = { ...level.exit };
     guards = level.guards.map((g) => ({
@@ -593,7 +756,18 @@
       player.vy = 0;
     }
 
-    player.inShadow = shadowZones.some((zone) => isPointInRect(player.x, player.y, zone));
+    for (const zone of shadowZones) {
+      if (zone.flickerPeriod) {
+        const cycle = (elapsedSeconds + (zone.phase || 0)) % zone.flickerPeriod;
+        zone.active = cycle < zone.flickerPeriod * 0.65;
+      } else {
+        zone.active = true;
+      }
+    }
+
+    player.inShadow = shadowZones.some(
+      (zone) => zone.active && isPointInRect(player.x, player.y, zone)
+    );
     const isDetectedByGuard = updateGuards(dt);
     let isDetectedBySpotlight = false;
     for (const spot of spotlights) {
@@ -614,7 +788,26 @@
       if (seen) isDetectedBySpotlight = true;
     }
 
-    const isDetected = isDetectedByGuard || isDetectedBySpotlight;
+    let isDetectedByCamera = false;
+    for (const cam of cameras) {
+      cam.angle = cam.baseAngle + Math.sin(elapsedSeconds * cam.speed) * cam.sweepAmp;
+      const dx = player.x - cam.x;
+      const dy = player.y - cam.y;
+      const dist = Math.hypot(dx, dy);
+      let seen = false;
+      if (!player.inShadow && dist <= cam.range) {
+        let diff = Math.atan2(dy, dx) - cam.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) <= cam.halfAngle) {
+          seen = !walls.some((wall) => segmentIntersectsRect(cam.x, cam.y, player.x, player.y, wall));
+        }
+      }
+      cam.alerted = seen;
+      if (seen) isDetectedByCamera = true;
+    }
+
+    const isDetected = isDetectedByGuard || isDetectedBySpotlight || isDetectedByCamera;
     const touchedGuard = guards.some((guard) => {
       const hit = Math.hypot(player.x - guard.x, player.y - guard.y) < player.radius + guard.radius;
       if (hit) guard.alerted = true;
@@ -623,6 +816,8 @@
 
     if (touchedGuard) {
       triggerGameOver("CAUGHT!", "You collided with a security guard.");
+    } else if (isDetectedByCamera) {
+      triggerGameOver("DETECTED!", "You were spotted by a security camera.");
     } else if (isDetectedBySpotlight) {
       triggerGameOver("DETECTED!", "You were caught in a rotating spotlight.");
     } else if (isDetectedByGuard) {
@@ -681,23 +876,33 @@
 
     for (const zone of shadowZones) {
       ctx.save();
-      // Deep shadow fill
-      ctx.fillStyle = "rgba(4, 12, 28, 0.78)";
-      ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+      if (zone.active) {
+        // Deep shadow fill
+        ctx.fillStyle = "rgba(4, 12, 28, 0.78)";
+        ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
 
-      // Glowing blue inner aura
-      ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
-      ctx.shadowBlur = 16 * glowPulse;
-      ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * glowPulse})`;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
+        // Glowing blue inner aura
+        ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
+        ctx.shadowBlur = 16 * glowPulse;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * glowPulse})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
 
-      // Subtle dashed inner border
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.28)";
-      ctx.setLineDash([6, 4]);
-      ctx.strokeRect(zone.x + 4, zone.y + 4, zone.w - 8, zone.h - 8);
-      ctx.setLineDash([]);
+        // Subtle dashed inner border
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.28)";
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(zone.x + 4, zone.y + 4, zone.w - 8, zone.h - 8);
+        ctx.setLineDash([]);
+      } else {
+        // Inactive / broken shadow zone
+        ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+        ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+        ctx.setLineDash([4, 6]);
+        ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
+        ctx.setLineDash([]);
+      }
       ctx.restore();
     }
   }
@@ -910,12 +1115,49 @@
     }
   }
 
+  function drawCameras() {
+    for (const cam of cameras) {
+      ctx.save();
+      const rays = 24;
+      const startAngle = cam.angle - cam.halfAngle;
+      const endAngle = cam.angle + cam.halfAngle;
+
+      const grad = ctx.createRadialGradient(cam.x, cam.y, 4, cam.x, cam.y, cam.range);
+      if (cam.alerted) {
+        grad.addColorStop(0, "rgba(248, 113, 113, 0.55)");
+        grad.addColorStop(1, "rgba(239, 68, 68, 0.03)");
+      } else {
+        grad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+        grad.addColorStop(1, "rgba(56, 189, 248, 0.02)");
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(cam.x, cam.y);
+      for (let i = 0; i <= rays; i++) {
+        const a = startAngle + ((endAngle - startAngle) * i) / rays;
+        const hit = castVisionRay(cam.x, cam.y, a, cam.range);
+        ctx.lineTo(hit.x, hit.y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Camera housing
+      ctx.translate(cam.x, cam.y);
+      ctx.rotate(cam.angle);
+      ctx.fillStyle = cam.alerted ? "#ef4444" : "#94a3b8";
+      ctx.fillRect(-6, -5, 14, 10);
+      ctx.restore();
+    }
+  }
+
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawGrid();
     drawShadowZones();
     drawExitZone();
     drawSpotlights();
+    drawCameras();
     drawGuards();
     drawWalls();
     drawPlayer();
