@@ -52,11 +52,16 @@
   const player = {
     x: 90,
     y: 450,
+    vx: 0,
+    vy: 0,
     radius: 13,
     baseSpeed: 210,
     sneakSpeed: 115,
+    accel: 14,
     angle: 0,
     inShadow: false,
+    state: "idle", // "idle" | "walking"
+    animTime: 0,
   };
 
   let elapsedSeconds = 0;
@@ -75,6 +80,13 @@
     return px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h;
   }
 
+  function lerpAngle(current, target, t) {
+    let diff = target - current;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    return current + diff * t;
+  }
+
   // --- Update ---
   function update(dt) {
     elapsedSeconds += dt;
@@ -87,26 +99,52 @@
     if (keys.has("a") || keys.has("arrowleft")) moveX -= 1;
     if (keys.has("d") || keys.has("arrowright")) moveX += 1;
 
-    if (moveX !== 0 || moveY !== 0) {
+    const hasInput = moveX !== 0 || moveY !== 0;
+    if (hasInput) {
       const length = Math.hypot(moveX, moveY);
       moveX /= length;
       moveY /= length;
-      player.angle = Math.atan2(moveY, moveX);
+      const targetAngle = Math.atan2(moveY, moveX);
+      player.angle = lerpAngle(player.angle, targetAngle, Math.min(1, 14 * dt));
     }
 
     const isSneaking = keys.has("shift");
     const speed = isSneaking ? player.sneakSpeed : player.baseSpeed;
+    const targetVx = moveX * speed;
+    const targetVy = moveY * speed;
+    const blend = Math.min(1, player.accel * dt);
 
-    // Move X and resolve wall collisions
-    const nextX = player.x + moveX * speed * dt;
-    if (!walls.some((wall) => circleRectCollides(nextX, player.y, player.radius, wall))) {
-      player.x = nextX;
+    player.vx += (targetVx - player.vx) * blend;
+    player.vy += (targetVy - player.vy) * blend;
+
+    if (Math.hypot(player.vx, player.vy) < 2 && !hasInput) {
+      player.vx = 0;
+      player.vy = 0;
     }
 
-    // Move Y and resolve wall collisions
-    const nextY = player.y + moveY * speed * dt;
+    player.state = Math.hypot(player.vx, player.vy) > 8 ? "walking" : "idle";
+    player.animTime += dt * (player.state === "walking" ? (isSneaking ? 6 : 10) : 2.5);
+
+    // Move X and resolve wall & boundary collisions
+    const nextX = Math.max(
+      player.radius,
+      Math.min(canvas.width - player.radius, player.x + player.vx * dt)
+    );
+    if (!walls.some((wall) => circleRectCollides(nextX, player.y, player.radius, wall))) {
+      player.x = nextX;
+    } else {
+      player.vx = 0;
+    }
+
+    // Move Y and resolve wall & boundary collisions
+    const nextY = Math.max(
+      player.radius,
+      Math.min(canvas.height - player.radius, player.y + player.vy * dt)
+    );
     if (!walls.some((wall) => circleRectCollides(player.x, nextY, player.radius, wall))) {
       player.y = nextY;
+    } else {
+      player.vy = 0;
     }
 
     player.inShadow = shadowZones.some((zone) => isPointInRect(player.x, player.y, zone));
@@ -194,6 +232,13 @@
     ctx.save();
     ctx.translate(player.x, player.y);
 
+    // Subtle idle breathing or walking stride animation
+    const isWalking = player.state === "walking";
+    const pulseScale = isWalking
+      ? 1 + Math.sin(player.animTime) * 0.04
+      : 1 + Math.sin(player.animTime) * 0.025;
+    const strideOffset = isWalking ? Math.sin(player.animTime) * 1.6 : 0;
+
     // Subtle stealth aura
     const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, player.radius * 2.5);
     aura.addColorStop(0, player.inShadow ? "rgba(56, 189, 248, 0.22)" : "rgba(56, 189, 248, 0.35)");
@@ -203,8 +248,11 @@
     ctx.arc(0, 0, player.radius * 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Facing indicator
+    // Facing indicator & animated body
     ctx.rotate(player.angle);
+    ctx.scale(pulseScale, 2 - pulseScale);
+    ctx.translate(0, strideOffset);
+
     ctx.beginPath();
     ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
     ctx.fillStyle = player.inShadow ? "#1e3a5f" : "#38bdf8";
