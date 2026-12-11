@@ -14,6 +14,11 @@
   --accent-emerald: #34d399;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   min-height: 100vh;
   background: radial-gradient(circle at 50% 20%, #111827 0%, var(--bg-deep) 70%);
@@ -35,8 +40,10 @@ body {
 
 .hud {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 12px 18px;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
@@ -67,8 +74,9 @@ body {
 
 .hud-stats {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  gap: 14px 20px;
 }
 
 .hud-item {
@@ -130,6 +138,9 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 75vh;
+  object-fit: contain;
   border-radius: 8px;
   background: #080b10;
 }
@@ -392,4 +403,62 @@ kbd {
 
 .howto-list strong {
   color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 10px;
+  }
+
+  .hud {
+    padding: 10px 12px;
+  }
+
+  .hud-stats {
+    gap: 10px 14px;
+  }
+
+  .menu-overlay {
+    padding: 10px;
+  }
+
+  .menu-card {
+    padding: 20px;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .level-tile,
+  .mute-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hud-brand h1 {
+    font-size: 0.88rem;
+    letter-spacing: 0.12em;
+  }
+
+  .hud-value {
+    font-size: 0.85rem;
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .controls-hint {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
 }
