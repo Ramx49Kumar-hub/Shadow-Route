@@ -683,10 +683,151 @@
         },
       ],
     },
+    {
+      name: "Frozen Patrol",
+      spawn: { x: 70, y: 460 },
+      exit: { x: 880, y: 80, r: 22 },
+      walls: [
+        { x: 190, y: 120, w: 30, h: 280 },
+        { x: 380, y: 40, w: 30, h: 220 },
+        { x: 380, y: 340, w: 30, h: 160 },
+        { x: 600, y: 110, w: 30, h: 290 },
+        { x: 770, y: 210, w: 30, h: 250 },
+      ],
+      shadowZones: [
+        { x: 85, y: 210, w: 60, h: 110 },
+        { x: 255, y: 410, w: 95, h: 55 },
+        { x: 260, y: 90, w: 60, h: 120 },
+        { x: 450, y: 250, w: 110, h: 55 },
+        { x: 665, y: 380, w: 60, h: 100 },
+        { x: 665, y: 110, w: 60, h: 105 },
+      ],
+      guards: [
+        {
+          x: 280,
+          y: 160,
+          radius: 12,
+          speed: 135,
+          angle: Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 280, y: 150 },
+            { x: 280, y: 370 },
+            { x: 345, y: 260 },
+            { x: 250, y: 260 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 500,
+          y: 110,
+          radius: 12,
+          speed: 140,
+          angle: Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 500, y: 110 },
+            { x: 500, y: 430 },
+            { x: 440, y: 310 },
+            { x: 560, y: 180 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 840,
+          y: 440,
+          radius: 12,
+          speed: 145,
+          angle: -Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 840, y: 440 },
+            { x: 840, y: 160 },
+            { x: 700, y: 160 },
+            { x: 840, y: 280 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "The Warehouse",
+      spawn: { x: 70, y: 270 },
+      exit: { x: 885, y: 270, r: 22 },
+      walls: [
+        // Warehouse storage crates
+        { x: 170, y: 80, w: 70, h: 70 },
+        { x: 170, y: 390, w: 70, h: 70 },
+        { x: 430, y: 70, w: 80, h: 70 },
+        { x: 430, y: 400, w: 80, h: 70 },
+        { x: 690, y: 80, w: 70, h: 70 },
+        { x: 690, y: 390, w: 70, h: 70 },
+      ],
+      movingObstacles: [
+        { baseX: 310, baseY: 230, w: 48, h: 80, axis: "y", amp: 120, speed: 1.5, phase: 0 },
+        { baseX: 575, baseY: 230, w: 48, h: 80, axis: "y", amp: 120, speed: 1.7, phase: 2.0 },
+      ],
+      shadowZones: [
+        // Connected shadow corridors
+        { x: 85, y: 165, w: 75, h: 90 },
+        { x: 155, y: 165, w: 110, h: 75 },
+        { x: 375, y: 310, w: 110, h: 75 },
+        { x: 485, y: 240, w: 80, h: 110 },
+        { x: 650, y: 165, w: 120, h: 75 },
+        { x: 765, y: 165, w: 85, h: 95 },
+      ],
+      cameras: [
+        { x: 240, y: 115, baseAngle: 0.4, sweepAmp: 0.85, speed: 1.7, range: 215, halfAngle: Math.PI / 7 },
+        { x: 690, y: 425, baseAngle: -2.6, sweepAmp: 0.85, speed: 1.8, range: 220, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 265,
+          y: 435,
+          radius: 12,
+          speed: 125,
+          angle: 0,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 265, y: 435 },
+            { x: 265, y: 110 },
+            { x: 395, y: 110 },
+            { x: 395, y: 435 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 640,
+          y: 110,
+          radius: 12,
+          speed: 130,
+          angle: Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 640, y: 110 },
+            { x: 640, y: 435 },
+            { x: 825, y: 435 },
+            { x: 825, y: 110 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
   let walls = [];
+  let movingObstacles = [];
   let shadowZones = [];
   let spotlights = [];
   let cameras = [];
@@ -723,6 +864,11 @@
     currentLevelIndex = index;
     const level = levels[currentLevelIndex];
     walls = [...outerWalls, ...level.walls];
+    movingObstacles = (level.movingObstacles || []).map((o) => ({
+      ...o,
+      x: o.baseX,
+      y: o.baseY,
+    }));
     shadowZones = level.shadowZones.map((z) => ({ ...z, active: true }));
     spotlights = (level.spotlights || []).map((s) => ({ ...s, alerted: false }));
     cameras = (level.cameras || []).map((c) => ({ ...c, angle: c.baseAngle, alerted: false }));
@@ -931,12 +1077,21 @@
       }
     }
 
+    // Update moving obstacles
+    for (const obs of movingObstacles) {
+      const offset = Math.sin(elapsedSeconds * obs.speed + obs.phase) * obs.amp;
+      obs.x = obs.axis === "x" ? obs.baseX + offset : obs.baseX;
+      obs.y = obs.axis === "y" ? obs.baseY + offset : obs.baseY;
+    }
+
+    const allSolids = [...walls, ...movingObstacles];
+
     // Move X and resolve wall & boundary collisions
     const nextX = Math.max(
       player.radius,
       Math.min(canvas.width - player.radius, player.x + player.vx * dt)
     );
-    if (!walls.some((wall) => circleRectCollides(nextX, player.y, player.radius, wall))) {
+    if (!allSolids.some((wall) => circleRectCollides(nextX, player.y, player.radius, wall))) {
       player.x = nextX;
     } else {
       player.vx = 0;
@@ -947,7 +1102,7 @@
       player.radius,
       Math.min(canvas.height - player.radius, player.y + player.vy * dt)
     );
-    if (!walls.some((wall) => circleRectCollides(player.x, nextY, player.radius, wall))) {
+    if (!allSolids.some((wall) => circleRectCollides(player.x, nextY, player.radius, wall))) {
       player.y = nextY;
     } else {
       player.vy = 0;
@@ -1241,6 +1396,13 @@
       ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
       ctx.lineWidth = 1;
       ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+    }
+    for (const obs of movingObstacles) {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.38)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
     }
   }
 
