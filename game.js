@@ -823,6 +823,157 @@
         },
       ],
     },
+    {
+      name: "Double Agent",
+      spawn: { x: 75, y: 460 },
+      exit: { x: 880, y: 80, r: 22 },
+      walls: [
+        { x: 190, y: 100, w: 30, h: 250 },
+        { x: 350, y: 200, w: 30, h: 240 },
+        { x: 520, y: 80, w: 30, h: 240 },
+        { x: 690, y: 190, w: 30, h: 250 },
+        { x: 260, y: 90, w: 160, h: 28 },
+        { x: 580, y: 420, w: 140, h: 28 },
+      ],
+      shadowZones: [
+        // Interconnected shadow routes
+        { x: 75, y: 210, w: 85, h: 95 },
+        { x: 150, y: 365, w: 120, h: 65 },
+        { x: 255, y: 260, w: 75, h: 120 },
+        { x: 320, y: 135, w: 135, h: 60 },
+        { x: 425, y: 260, w: 75, h: 115 },
+        { x: 565, y: 295, w: 105, h: 65 },
+        { x: 615, y: 110, w: 115, h: 70 },
+        { x: 755, y: 210, w: 95, h: 105 },
+      ],
+      guards: [
+        {
+          x: 260,
+          y: 150,
+          radius: 12,
+          speed: 130,
+          angle: 0,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 260, y: 150 },
+            { x: 460, y: 150 },
+            { x: 460, y: 320 },
+            { x: 260, y: 320 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 130,
+          y: 80,
+          radius: 12,
+          speed: 125,
+          angle: Math.PI / 2,
+          visionRange: 185,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 130, y: 80 },
+            { x: 130, y: 420 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 610,
+          y: 400,
+          radius: 12,
+          speed: 135,
+          angle: -Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 610, y: 400 },
+            { x: 610, y: 110 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 840,
+          y: 440,
+          radius: 12,
+          speed: 140,
+          angle: -Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 840, y: 440 },
+            { x: 745, y: 440 },
+            { x: 745, y: 170 },
+            { x: 840, y: 170 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
+    {
+      name: "Blackout",
+      blackout: true,
+      spawn: { x: 75, y: 270 },
+      exit: { x: 880, y: 270, r: 22 },
+      walls: [
+        { x: 210, y: 90, w: 32, h: 150 },
+        { x: 210, y: 310, w: 32, h: 150 },
+        { x: 450, y: 140, w: 32, h: 260 },
+        { x: 690, y: 80, w: 32, h: 160 },
+        { x: 690, y: 310, w: 32, h: 160 },
+      ],
+      shadowZones: [
+        { x: 100, y: 105, w: 85, h: 90 },
+        { x: 295, y: 365, w: 100, h: 85 },
+        { x: 300, y: 95, w: 100, h: 85 },
+        { x: 530, y: 220, w: 105, h: 100 },
+        { x: 765, y: 105, w: 95, h: 95 },
+      ],
+      emergencyLights: [
+        { x: 160, y: 270, radius: 135, speed: 2.8, phase: 0 },
+        { x: 465, y: 95, radius: 140, speed: 2.8, phase: 1.5 },
+        { x: 705, y: 270, radius: 145, speed: 2.8, phase: 0.8 },
+      ],
+      cameras: [
+        { x: 242, y: 110, baseAngle: 0.35, sweepAmp: 0.85, speed: 1.8, range: 215, halfAngle: Math.PI / 7 },
+        { x: 482, y: 380, baseAngle: -0.35, sweepAmp: 0.85, speed: 1.9, range: 215, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 345,
+          y: 110,
+          radius: 12,
+          speed: 135,
+          angle: Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 345, y: 100 },
+            { x: 345, y: 440 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 590,
+          y: 435,
+          radius: 12,
+          speed: 140,
+          angle: -Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 590, y: 435 },
+            { x: 590, y: 100 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
@@ -832,6 +983,8 @@
   let spotlights = [];
   let cameras = [];
   let lasers = [];
+  let emergencyLights = [];
+  let isBlackout = false;
   let powerFailurePeriod = 0;
   let lightsOn = true;
   let useEnergy = false;
@@ -873,6 +1026,8 @@
     spotlights = (level.spotlights || []).map((s) => ({ ...s, alerted: false }));
     cameras = (level.cameras || []).map((c) => ({ ...c, angle: c.baseAngle, alerted: false }));
     lasers = (level.lasers || []).map((l) => ({ ...l, x1: l.baseX, y1: l.baseY, x2: l.baseX + l.length, y2: l.baseY }));
+    emergencyLights = (level.emergencyLights || []).map((e) => ({ ...e }));
+    isBlackout = Boolean(level.blackout);
     powerFailurePeriod = level.powerFailurePeriod || 0;
     lightsOn = true;
     useEnergy = Boolean(level.useEnergy);
@@ -1559,6 +1714,51 @@
     }
   }
 
+  function drawBlackoutOverlay() {
+    if (!isBlackout) return;
+    ctx.save();
+    // Near-dark ambient overlay
+    ctx.fillStyle = "rgba(2, 4, 10, 0.84)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Cutout visibility around player
+    ctx.globalCompositeOperation = "destination-out";
+    const playerVis = ctx.createRadialGradient(player.x, player.y, 20, player.x, player.y, 155);
+    playerVis.addColorStop(0, "rgba(0, 0, 0, 1)");
+    playerVis.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = playerVis;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 155, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pulsing emergency lights cutouts
+    for (const light of emergencyLights) {
+      const pulse = 0.55 + 0.45 * Math.sin(elapsedSeconds * light.speed + light.phase);
+      const r = light.radius * pulse;
+      const eGrad = ctx.createRadialGradient(light.x, light.y, 8, light.x, light.y, r);
+      eGrad.addColorStop(0, "rgba(0, 0, 0, 0.9)");
+      eGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = eGrad;
+      ctx.beginPath();
+      ctx.arc(light.x, light.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Red emergency light tint
+    ctx.globalCompositeOperation = "source-over";
+    for (const light of emergencyLights) {
+      const pulse = 0.55 + 0.45 * Math.sin(elapsedSeconds * light.speed + light.phase);
+      const tint = ctx.createRadialGradient(light.x, light.y, 4, light.x, light.y, light.radius * 0.8);
+      tint.addColorStop(0, `rgba(239, 68, 68, ${0.22 * pulse})`);
+      tint.addColorStop(1, "rgba(239, 68, 68, 0)");
+      ctx.fillStyle = tint;
+      ctx.beginPath();
+      ctx.arc(light.x, light.y, light.radius * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (powerFailurePeriod > 0 && lightsOn) {
@@ -1574,6 +1774,7 @@
     drawGuards();
     drawWalls();
     drawPlayer();
+    drawBlackoutOverlay();
   }
 
   // --- Main Loop ---
