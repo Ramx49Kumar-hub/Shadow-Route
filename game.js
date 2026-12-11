@@ -494,6 +494,85 @@
         },
       ],
     },
+    {
+      name: "Night Escape",
+      spawn: { x: 70, y: 465 },
+      exit: { x: 885, y: 75, r: 22 },
+      walls: [
+        // Dark city blocks & alleyways
+        { x: 160, y: 300, w: 120, h: 120 },
+        { x: 180, y: 90, w: 100, h: 120 },
+        { x: 370, y: 200, w: 130, h: 140 },
+        { x: 380, y: 20, w: 30, h: 110 },
+        { x: 580, y: 360, w: 130, h: 110 },
+        { x: 600, y: 110, w: 110, h: 130 },
+        { x: 790, y: 210, w: 40, h: 180 },
+      ],
+      shadowZones: [
+        { x: 65, y: 230, w: 75, h: 85 },
+        { x: 200, y: 225, w: 85, h: 65 },
+        { x: 300, y: 405, w: 90, h: 85 },
+        { x: 390, y: 365, w: 95, h: 85 },
+        { x: 515, y: 150, w: 75, h: 90 },
+        { x: 620, y: 260, w: 90, h: 85 },
+        { x: 735, y: 110, w: 85, h: 85 },
+      ],
+      spotlights: [
+        { x: 335, y: 150, angle: 0.4, angularSpeed: 1.4, range: 205, halfAngle: Math.PI / 7.5 },
+        { x: 745, y: 420, angle: -Math.PI / 2, angularSpeed: -1.45, range: 210, halfAngle: Math.PI / 7.5 },
+      ],
+      cameras: [
+        { x: 280, y: 150, baseAngle: 0.2, sweepAmp: 0.8, speed: 1.6, range: 200, halfAngle: Math.PI / 7 },
+        { x: 710, y: 175, baseAngle: 0.35, sweepAmp: 0.85, speed: 1.7, range: 205, halfAngle: Math.PI / 7 },
+      ],
+      guards: [
+        {
+          x: 325,
+          y: 380,
+          radius: 12,
+          speed: 115,
+          angle: -Math.PI / 2,
+          visionRange: 190,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 325, y: 380 },
+            { x: 325, y: 85 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 540,
+          y: 95,
+          radius: 12,
+          speed: 120,
+          angle: Math.PI / 2,
+          visionRange: 195,
+          visionHalfAngle: Math.PI / 4.8,
+          waypoints: [
+            { x: 540, y: 95 },
+            { x: 540, y: 455 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+        {
+          x: 855,
+          y: 440,
+          radius: 12,
+          speed: 125,
+          angle: -Math.PI / 2,
+          visionRange: 200,
+          visionHalfAngle: Math.PI / 4.5,
+          waypoints: [
+            { x: 855, y: 440 },
+            { x: 855, y: 160 },
+          ],
+          targetIndex: 1,
+          alerted: false,
+        },
+      ],
+    },
   ];
 
   let currentLevelIndex = 0;
@@ -579,13 +658,15 @@
     gameOver = true;
     levelComplete = true;
     const isLastAvailable = currentLevelIndex >= levels.length - 1;
+    const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+    const secs = String(Math.floor(elapsedSeconds % 60)).padStart(2, "0");
+    const score = Math.max(100, Math.round(1000 - elapsedSeconds * 15)) + (currentLevelIndex + 1) * 100;
+
     gameOverTitle.textContent = isLastAvailable
       ? `ALL ${levels.length} LEVELS COMPLETE!`
       : "LEVEL COMPLETE!";
     gameOverTitle.style.color = "#34d399";
-    gameOverSubtitle.textContent = isLastAvailable
-      ? `Cleared ${levels[currentLevelIndex].name}. Ready to replay from Level 1.`
-      : `Cleared ${levels[currentLevelIndex].name}. Proceed to Level ${currentLevelIndex + 2}.`;
+    gameOverSubtitle.textContent = `${levels[currentLevelIndex].name} — Score: ${score} | Time: ${mins}:${secs}`;
     restartBtn.textContent = isLastAvailable ? "Play Again" : "Next Level";
     gameOverOverlay.classList.remove("hidden");
   }
