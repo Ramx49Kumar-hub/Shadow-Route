@@ -1036,7 +1036,7 @@
           visionHalfAngle: Math.PI / 4.5,
           waypoints: [
             { x: 130, y: 80 },
-            { x: 130, y: 420 },
+            { x: 130, y: 350 },
           ],
           targetIndex: 1,
           alerted: false,
@@ -1530,6 +1530,7 @@
     isBlackout = Boolean(level.blackout);
     powerFailurePeriod = level.powerFailurePeriod || 0;
     lightsOn = true;
+    powerLightAlpha = 0;
     useEnergy = Boolean(level.useEnergy);
     exitZone = { ...level.exit };
     guards = level.guards.map((g) => ({
