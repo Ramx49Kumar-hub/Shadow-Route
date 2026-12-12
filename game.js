@@ -137,7 +137,7 @@
     const menuNotes = [98, 110, 123.47, 110];
     let step = 0;
     bgmInterval = setInterval(() => {
-      if (isMuted || !musicEnabled || !audioCtx) return;
+      if (document.hidden || isMuted || !musicEnabled || !audioCtx) return;
       const inMenuOrPause = inMenu || isPaused || gameOver;
       const notes = inMenuOrPause ? menuNotes : gameplayNotes;
       const vol = inMenuOrPause ? 0.022 : 0.04;
@@ -2018,7 +2018,7 @@
       obs.y = obs.axis === "y" ? obs.baseY + offset : obs.baseY;
     }
 
-    const allSolids = [...walls, ...movingObstacles];
+    const allSolids = movingObstacles.length > 0 ? [...walls, ...movingObstacles] : walls;
 
     // Move X and resolve wall & boundary collisions
     const nextX = Math.max(
@@ -2148,21 +2148,32 @@
     updateHud(isDetected || touchedGuard);
   }
 
+  let lastHudTime = "";
+  let lastHudStealth = "";
+  let lastHudEnergy = "";
+
   function updateHud(isDetected) {
     const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
     const secs = String(Math.floor(elapsedSeconds % 60)).padStart(2, "0");
-    hudElements.time.textContent = `${mins}:${secs}`;
-    hudElements.energy.textContent = useEnergy ? `${Math.round(player.energy)}%` : "FULL";
+    const timeText = `${mins}:${secs}`;
+    if (timeText !== lastHudTime) {
+      lastHudTime = timeText;
+      hudElements.time.textContent = timeText;
+    }
 
-    if (player.inShadow) {
-      hudElements.stealth.textContent = "SAFE";
-      hudElements.stealth.className = "hud-value status-safe";
-    } else if (isDetected) {
-      hudElements.stealth.textContent = "EXPOSED";
-      hudElements.stealth.className = "hud-value status-exposed";
-    } else {
-      hudElements.stealth.textContent = "EXPOSED";
-      hudElements.stealth.className = "hud-value status-exposed";
+    const energyText = useEnergy ? `${Math.round(player.energy)}%` : "FULL";
+    if (energyText !== lastHudEnergy) {
+      lastHudEnergy = energyText;
+      hudElements.energy.textContent = energyText;
+    }
+
+    const stealthText = player.inShadow ? "SAFE" : "EXPOSED";
+    if (stealthText !== lastHudStealth) {
+      lastHudStealth = stealthText;
+      hudElements.stealth.textContent = stealthText;
+      hudElements.stealth.className = player.inShadow
+        ? "hud-value status-safe"
+        : "hud-value status-exposed";
     }
   }
 
@@ -2593,14 +2604,22 @@
     }
   }
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      lastTimestamp = 0;
+    }
+  });
+
   // --- Main Loop ---
   function gameLoop(timestamp) {
-    if (!lastTimestamp) lastTimestamp = timestamp;
-    const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
-    lastTimestamp = timestamp;
+    if (!document.hidden) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
 
-    update(dt);
-    render();
+      update(dt);
+      render();
+    }
     requestAnimationFrame(gameLoop);
   }
 
